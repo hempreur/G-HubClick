@@ -36,9 +36,10 @@ public static class ScreenAnalyzer
         var (top, bottom) = cropLetterbox ? DetectLetterbox(s) : (0, s.Height);
         for (int r = 0; r < count; r++)
         {
-            int x0 = r * s.Width / count;
-            int x1 = Math.Max(x0 + 1, (r + 1) * s.Width / count);
-            result[r] = WeightedAverage(s, x0, x1, top, bottom);
+            // Un pixel x appartient à la région floor(x * count / largeur).
+            int x0 = (r * s.Width + count - 1) / count;
+            int x1 = Math.Max(x0 + 1, ((r + 1) * s.Width + count - 1) / count);
+            result[r] = WeightedAverage(s, x0, Math.Min(x1, s.Width), top, bottom);
         }
         return result;
     }

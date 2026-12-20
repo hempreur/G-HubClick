@@ -51,19 +51,18 @@ public sealed class Gradient
         return _stops[^1].Color;
     }
 
-    /// <summary>Évaluation cyclique (x modulo 1) avec raccord entre la fin et le début.</summary>
+    /// <summary>Évaluation cyclique (x modulo 1) avec un raccord progressif entre la fin et le début.</summary>
     public RgbColor EvaluateCyclic(double x)
     {
+        if (double.IsNaN(x) || double.IsInfinity(x)) x = 0;
         x -= Math.Floor(x);
-        // Ajoute un raccord vers le premier arrêt pour éviter une coupure nette.
+        var first = _stops[0];
         var last = _stops[^1];
-        if (x > last.Position)
-        {
-            double span = 1 - last.Position + _stops[0].Position;
-            double t = span <= 1e-9 ? 0 : (x - last.Position) / span;
-            return RgbColor.Lerp(last.Color, _stops[0].Color, t);
-        }
-        return Evaluate(x);
+        if (first.Color == last.Color) return Evaluate(x);
+        // Réserve une portion finale pour revenir en douceur à la première couleur.
+        double gap = 1.0 / Math.Max(2, _stops.Length);
+        if (x < 1 - gap) return Evaluate(x / (1 - gap));
+        return RgbColor.Lerp(last.Color, first.Color, (x - (1 - gap)) / gap);
     }
 
     /// <summary>Format texte : "0:#FF0000;0.5:#00FF00;1:#0000FF".</summary>
