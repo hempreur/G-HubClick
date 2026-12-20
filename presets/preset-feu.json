@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-flames-e538af65",
+        "id": "preset-flames-49d69897",
         "name": "Flammes infernales",
         "effectId": "flames",
         "parameters": {
@@ -37,6 +37,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.7131438Z",
-  "modifiedUtc": "2026-12-20T22:47:26.7131438Z"
+  "createdUtc": "2026-12-20T23:43:49.0873645Z",
+  "modifiedUtc": "2026-12-20T23:43:49.0873645Z"
 }

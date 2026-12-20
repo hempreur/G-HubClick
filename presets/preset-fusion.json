@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-zones-0eddb616",
+        "id": "preset-zones-d9850627",
         "name": "Couleurs par zone",
         "effectId": "zones",
         "parameters": {
@@ -38,6 +38,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.7111903Z",
-  "modifiedUtc": "2026-12-20T22:47:26.7111904Z"
+  "createdUtc": "2026-12-20T23:43:49.0853192Z",
+  "modifiedUtc": "2026-12-20T23:43:49.0853193Z"
 }

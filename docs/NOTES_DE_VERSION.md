@@ -1,3 +1,18 @@
+# RGB Fusion Studio 1.1.0
+
+## Nouveautés
+
+- **Effets de frappe en arc-en-ciel** : « Lumière réactive à la frappe » et « Onde lumineuse déclenchée par la frappe » proposent désormais six modes de couleur : couleur fixe, arc-en-ciel qui évolue pendant le fondu, nouvelle teinte à chaque frappe, arc-en-ciel selon la zone, couleur aléatoire, dégradé personnalisé (avec vitesse et saturation réglables).
+- **Fond animé** pour ces effets : couleur fixe, arc-en-ciel tamisé ou éteint.
+- **Vitesse de frappe** : nouveau style « Arc-en-ciel accéléré par la frappe ».
+- Nouveau profil prédéfini **Frappes arc-en-ciel**.
+- **Diagnostics → Expérimental — adressage touche par touche** :
+  1. sondage des index de zone 6 à 31 pour détecter d'éventuelles zones cachées ;
+  2. essai du protocole « par touche » des G410/G810 (rangée A Z E R T Y… en damier rouge/bleu), envoyé seulement si le clavier expose l'interface HID nécessaire.
+  Ces essais n'envoient que des commandes de couleur, jamais d'écriture du firmware.
+
+---
+
 # RGB Fusion Studio 1.0.0
 
 Première version : contrôle complet de l'éclairage du Logitech G213 Prodigy (AZERTY) sous Windows 11, sans G HUB ni OpenRGB.

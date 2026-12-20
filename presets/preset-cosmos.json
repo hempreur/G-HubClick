@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-nebula-566e3e75",
+        "id": "preset-nebula-dbdae065",
         "name": "Nébuleuse cosmique",
         "effectId": "nebula",
         "parameters": {
@@ -26,7 +26,7 @@
         ]
       },
       {
-        "id": "preset-meteors-bafa47cf",
+        "id": "preset-meteors-2144865f",
         "name": "Météores",
         "effectId": "meteors",
         "parameters": {
@@ -60,6 +60,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.7131489Z",
-  "modifiedUtc": "2026-12-20T22:47:26.713149Z"
+  "createdUtc": "2026-12-20T23:43:49.0873699Z",
+  "modifiedUtc": "2026-12-20T23:43:49.0873699Z"
 }

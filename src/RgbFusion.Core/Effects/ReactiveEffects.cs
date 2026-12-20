@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RgbFusion.Core.Color;
 using RgbFusion.Core.Screen;
 using static RgbFusion.Core.Effects.EffectMath;
@@ -32,6 +33,81 @@ internal static class ReactiveEffects
     private static ParameterDefinition FreqMin(double def) => P.Number("fmin", "Fréquence minimale", def, 20, 16000, 1, "Hz");
     private static ParameterDefinition FreqMax(double def) => P.Number("fmax", "Fréquence maximale", def, 20, 16000, 1, "Hz");
 
+    // ---------- Couleurs des effets de frappe ----------
+    public static readonly ParameterChoice[] ImpactColorModes =
+    {
+        new("fixe", "Couleur fixe"),
+        new("arcenciel", "Arc-en-ciel (évolue pendant le fondu)"),
+        new("arcencielfrappe", "Arc-en-ciel (nouvelle teinte à chaque frappe)"),
+        new("zone", "Arc-en-ciel selon la zone frappée"),
+        new("aleatoire", "Couleur aléatoire à chaque frappe"),
+        new("degrade", "Dégradé personnalisé"),
+    };
+
+    public static readonly ParameterChoice[] BackgroundModes =
+    {
+        new("fixe", "Couleur fixe"),
+        new("arcenciel", "Arc-en-ciel tamisé animé"),
+        new("eteint", "Éteint"),
+    };
+
+    private static IEnumerable<ParameterDefinition> ImpactParams(string defaultColor, string defaultMode) => new[]
+    {
+        P.Choice("modecouleur", "Couleur de l'impact", defaultMode, ImpactColorModes),
+        P.Color("couleur", "Couleur fixe de l'impact", defaultColor),
+        P.GradientParam("degrade", "Dégradé de l'impact", "0:#FF0040;0.25:#FFB000;0.5:#00FF80;0.75:#00B0FF;1:#B000FF"),
+        P.Number("vitesseac", "Vitesse de l'arc-en-ciel", 1, 0.1, 5, 0.05, "×"),
+        P.Number("saturation", "Saturation de l'arc-en-ciel", 1, 0.2, 1),
+    };
+
+    private static IEnumerable<ParameterDefinition> BackgroundParams(string defaultColor) => new[]
+    {
+        P.Choice("fondmode", "Fond", "fixe", BackgroundModes),
+        P.Color("fond", "Couleur de fond", defaultColor),
+        P.Number("fondlum", "Luminosité du fond arc-en-ciel", 0.12, 0.02, 0.6),
+    };
+
+    private static double Hash01(double x)
+    {
+        double v = Math.Sin(x * 12.9898 + 78.233) * 43758.5453;
+        return v - Math.Floor(v);
+    }
+
+    /// <summary>Couleur d'un impact selon le mode choisi (zone 0..4, instant de la frappe, âge de l'impact en secondes).</summary>
+    public static RgbColor ImpactColor(ParameterValues p, EffectContext ctx, int zone, double pressTime, double age)
+    {
+        double speed = p.Number("vitesseac"), sat = p.Number("saturation");
+        double pos = ctx.ZoneCenters[Math.Clamp(zone, 0, ctx.ZoneCenters.Count - 1)];
+        switch (p.Choice("modecouleur"))
+        {
+            case "arcenciel":
+                return RgbColor.FromHsv((pressTime * 40 + age * 240) * speed + pos * 120, sat, 1);
+            case "arcencielfrappe":
+                return RgbColor.FromHsv(pressTime * 97 * speed + pos * 60, sat, 1);
+            case "zone":
+                return RgbColor.FromHsv(pos * 300 + ctx.Now * 20 * speed, sat, 1);
+            case "aleatoire":
+                return RgbColor.FromHsv(Hash01(pressTime * 1000 + zone) * 360, sat, 1);
+            case "degrade":
+                return p.Gradient("degrade").EvaluateCyclic(pressTime * 0.23 * speed + pos * 0.3);
+            default:
+                return p.Color("couleur");
+        }
+    }
+
+    public static RgbColor BackgroundColor(ParameterValues p, EffectContext ctx, int zone)
+    {
+        switch (p.Choice("fondmode"))
+        {
+            case "arcenciel":
+                return RgbColor.FromHsv(ctx.Now * 25 + ctx.ZoneCenters[zone] * 200, 1, p.Number("fondlum"));
+            case "eteint":
+                return RgbColor.Black;
+            default:
+                return p.Color("fond");
+        }
+    }
+
     // ---------- 23. Lumière réactive à la frappe ----------
     public static EffectDescriptor KeyReactive() => new()
     {
@@ -39,26 +115,22 @@ internal static class ReactiveEffects
         Name = "Lumière réactive à la frappe",
         Category = EffectCategories.Reactive,
         Inputs = EffectInputs.Keyboard,
-        Description = "La zone de la touche pressée s'illumine puis s'éteint progressivement.",
-        Parameters = new[]
-        {
-            P.Color("fond", "Couleur de repos", "#050510"),
-            P.Color("couleur", "Couleur de frappe", "#00E5FF"),
-            P.Number("duree", "Durée du fondu", 0.6, 0.1, 3, 0.05, "s"),
-            P.Toggle("aleatoire", "Couleur aléatoire à chaque frappe", false),
-        },
+        Description = "La zone de la touche pressée s'illumine puis s'éteint progressivement — en couleur fixe, arc-en-ciel, aléatoire ou dégradé.",
+        Parameters = ImpactParams("#00E5FF", "fixe")
+            .Concat(BackgroundParams("#050510"))
+            .Append(P.Number("duree", "Durée du fondu", 0.6, 0.1, 3, 0.05, "s"))
+            .ToArray(),
         Factory = () => new DelegateRenderer((ctx, p, z) =>
         {
-            var bg = p.Color("fond");
-            var press = p.Color("couleur");
             double dur = p.Number("duree");
-            bool random = p.Toggle("aleatoire");
             for (int i = 0; i < z.Length; i++)
             {
-                double age = ctx.Now - ctx.Keyboard.LastPress[i];
-                double level = age < 0 || age > dur ? 0 : Math.Pow(1 - age / dur, 2);
-                var c = random ? RgbColor.FromHsv((ctx.Keyboard.LastPress[i] * 137.5) % 360, 1, 1) : press;
-                z[i] = RgbColor.Lerp(bg, c, level);
+                double press = ctx.Keyboard.LastPress[i];
+                double age = ctx.Now - press;
+                var bg = BackgroundColor(p, ctx, i);
+                if (age < 0 || age > dur || double.IsInfinity(press)) { z[i] = bg; continue; }
+                double level = Math.Pow(1 - age / dur, 2);
+                z[i] = RgbColor.Lerp(bg, ImpactColor(p, ctx, i, press, age), level);
             }
         }),
     };
@@ -70,33 +142,37 @@ internal static class ReactiveEffects
         Name = "Onde lumineuse déclenchée par la frappe",
         Category = EffectCategories.Reactive,
         Inputs = EffectInputs.Keyboard,
-        Description = "Chaque frappe émet une onde qui se propage vers les zones voisines.",
-        Parameters = new[]
-        {
-            P.Color("fond", "Couleur de repos", "#000000"),
-            P.Color("couleur", "Couleur de l'onde", "#7C4DFF"),
-            SpeedParam(1.5),
-            P.Number("largeur", "Largeur de l'onde", 0.15, 0.05, 0.5),
-            P.Number("duree", "Durée de vie", 1.2, 0.2, 4, 0.05, "s"),
-        },
+        Description = "Chaque frappe émet une onde qui se propage vers les zones voisines ; chaque onde peut avoir sa propre couleur arc-en-ciel.",
+        Parameters = ImpactParams("#7C4DFF", "arcencielfrappe")
+            .Concat(BackgroundParams("#000000"))
+            .Concat(new[]
+            {
+                SpeedParam(1.5),
+                P.Number("largeur", "Largeur de l'onde", 0.15, 0.05, 0.5),
+                P.Number("duree", "Durée de vie", 1.2, 0.2, 4, 0.05, "s"),
+            })
+            .ToArray(),
         Factory = () => new DelegateRenderer((ctx, p, z) =>
         {
-            var bg = p.Color("fond");
-            var wave = p.Color("couleur");
             double speed = p.Number("vitesse") * 0.8, width = p.Number("largeur"), life = p.Number("duree");
             for (int i = 0; i < z.Length; i++)
             {
                 double x = ctx.ZoneCenters[i];
-                double sum = 0;
+                double r = 0, g = 0, b = 0, total = 0;
                 foreach (var press in ctx.Keyboard.Recent)
                 {
                     double age = ctx.Now - press.Time;
                     if (age < 0 || age > life) continue;
                     double origin = ctx.ZoneCenters[press.ZoneIndex];
-                    double r = age * speed;
-                    sum += Gaussian(Math.Abs(x - origin) - r, width) * (1 - age / life);
+                    double k = Gaussian(Math.Abs(x - origin) - age * speed, width) * (1 - age / life);
+                    if (k < 0.002) continue;
+                    var c = ImpactColor(p, ctx, press.ZoneIndex, press.Time, age);
+                    r += c.R * k; g += c.G * k; b += c.B * k; total += k;
                 }
-                z[i] = RgbColor.Lerp(bg, wave, Math.Clamp(sum, 0, 1));
+                var bg = BackgroundColor(p, ctx, i);
+                if (total <= 0) { z[i] = bg; continue; }
+                var wave = RgbColor.FromFloats(r / total / 255, g / total / 255, b / total / 255);
+                z[i] = RgbColor.Lerp(bg, wave, Math.Clamp(total, 0, 1));
             }
         }),
     };
@@ -108,9 +184,12 @@ internal static class ReactiveEffects
         Name = "Éclairage réactif à la vitesse de frappe",
         Category = EffectCategories.Reactive,
         Inputs = EffectInputs.Keyboard,
-        Description = "La couleur évolue du calme au rouge selon la vitesse de frappe.",
+        Description = "La couleur évolue du calme au rapide selon la vitesse de frappe ; en mode arc-en-ciel, la vitesse de défilement des teintes suit votre frappe.",
         Parameters = new[]
         {
+            P.Choice("style", "Style", "degrade",
+                new ParameterChoice("degrade", "Dégradé calme → rapide"),
+                new ParameterChoice("arcenciel", "Arc-en-ciel accéléré par la frappe")),
             P.GradientParam("degrade", "Calme → rapide", "0:#0040FF;0.5:#00FF80;0.8:#FFD000;1:#FF0000"),
             P.Number("max", "Vitesse maximale", 8, 2, 20, 0.5, "frappes/s"),
             Smoothing(0.6),
@@ -123,16 +202,20 @@ internal static class ReactiveEffects
     private sealed class TypingRenderer : EffectRenderer
     {
         private double _level;
+        private double _hue;
 
         public override void Render(EffectContext ctx, ParameterValues p, Span<RgbColor> z)
         {
             var g = p.Gradient("degrade");
             double max = p.Number("max"), floor = p.Number("fond");
             bool flash = p.Toggle("eclat");
+            bool rainbow = p.Choice("style") == "arcenciel";
             _level = Smooth(_level, Math.Clamp(ctx.Keyboard.TypingSpeed / max, 0, 1), p.Number("lissage"), ctx.DeltaTime);
-            var c = g.Evaluate(_level).Scale(floor + (1 - floor) * Math.Min(1, _level * 2));
+            _hue += ctx.DeltaTime * (15 + 400 * _level);
+            double bright = floor + (1 - floor) * Math.Min(1, _level * 2);
             for (int i = 0; i < z.Length; i++)
             {
+                var c = rainbow ? RgbColor.FromHsv(_hue + ctx.ZoneCenters[i] * 150, 1, bright) : g.Evaluate(_level).Scale(bright);
                 double age = ctx.Now - ctx.Keyboard.LastPress[i];
                 double k = flash && age >= 0 && age < 0.25 ? 1 - age / 0.25 : 0;
                 z[i] = RgbColor.Lerp(c, RgbColor.White, k * 0.5);

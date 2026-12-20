@@ -236,6 +236,42 @@ public static class EffectTests
     }
 
     [Test]
+    public static void ReactiveRainbowModesGiveDifferentColors()
+    {
+        var d = EffectLibrary.Find("keyreactive")!;
+        foreach (var mode in new[] { "arcenciel", "arcencielfrappe", "aleatoire", "zone", "degrade" })
+        {
+            var vals = d.DefaultValues();
+            vals["modecouleur"] = mode;
+            vals["fondmode"] = "eteint";
+            var p = d.CreateValues(vals);
+            var r = d.Factory();
+            var kb = new KeyboardActivity();
+            kb.RegisterPress(0, 10.0);
+            kb.RegisterPress(4, 10.37);
+            var ctx = new EffectContext { Now = 10.4, Keyboard = kb.Snapshot(10.4) };
+            var z = new RgbColor[5];
+            r.Render(ctx, p, z);
+            Assert.True(z[0] != RgbColor.Black && z[4] != RgbColor.Black, mode + " : les zones frappées doivent être allumées");
+            Assert.True(z[1] == RgbColor.Black, mode + " : fond éteint");
+            Assert.True(z[0].ToHsv().H != z[4].ToHsv().H || mode == "degrade", mode + " : deux frappes, deux teintes");
+        }
+    }
+
+    [Test]
+    public static void RippleMixesColorsOfSeveralPresses()
+    {
+        var d = EffectLibrary.Find("keyripple")!;
+        var p = d.CreateValues(d.DefaultValues()); // arc-en-ciel par frappe par défaut
+        var kb = new KeyboardActivity();
+        kb.RegisterPress(0, 1.0);
+        kb.RegisterPress(4, 1.0);
+        var z = new RgbColor[5];
+        d.Factory().Render(new EffectContext { Now = 1.05, Keyboard = kb.Snapshot(1.05) }, p, z);
+        Assert.True(z[0].MaxChannelDifference(z[4]) > 30, "Deux ondes de couleurs différentes");
+    }
+
+    [Test]
     public static void CpuEffectFallsBackToLoadWhenTemperatureMissing()
     {
         var d = EffectLibrary.Find("cputemp")!;
@@ -618,6 +654,21 @@ public static class DeviceTests
             Convert.FromHexString("11FF0C3A0003FFFFFF000013886400000000000000".Substring(0, 40)),
             G213Protocol.ColorCycle(5000));
         Assert.Throws<ArgumentOutOfRangeException>(() => G213Protocol.StaticColor(6, RgbColor.White));
+    }
+
+    [Test]
+    public static void ExperimentalPacketsAreColorCommandsOnly()
+    {
+        Assert.SequenceEqual(Convert.FromHexString("11FF0C3A0701FFFFFF0200000000000000000000"), G213Protocol.ProbeZone(7, RgbColor.White));
+        var frame = G213Protocol.PerKeyFrame(new[] { ((byte)0x14, new RgbColor(1, 2, 3)), ((byte)0x1A, new RgbColor(4, 5, 6)) });
+        Assert.Equal(64, frame.Length);
+        Assert.SequenceEqual(Convert.FromHexString("12FF0C3A0001000E140102031A040506"), frame.Take(16).ToArray());
+        Assert.SequenceEqual(Convert.FromHexString("11FF0C5A00000000000000000000000000000000"), G213Protocol.PerKeyCommit());
+        var t = new FakeTransport();
+        var kb = new G213Keyboard(t, FakeEnumerator.G213);
+        Assert.Throws<ArgumentException>(() => kb.SendExperimental(new byte[20]));
+        kb.SendExperimental(G213Protocol.ProbeZone(9, RgbColor.White));
+        Assert.Equal((byte)9, t.Written[0][4]);
     }
 
     [Test]

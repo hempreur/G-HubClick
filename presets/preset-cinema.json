@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-screensync-3b2c90d1",
+        "id": "preset-screensync-73b0291f",
         "name": "Écran (cinéma)",
         "effectId": "screensync",
         "parameters": {
@@ -39,6 +39,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.7131402Z",
-  "modifiedUtc": "2026-12-20T22:47:26.7131403Z"
+  "createdUtc": "2026-12-20T23:43:49.0873597Z",
+  "modifiedUtc": "2026-12-20T23:43:49.0873597Z"
 }

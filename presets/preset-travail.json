@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-zones-906611de",
+        "id": "preset-zones-09e7554c",
         "name": "Blanc chaud",
         "effectId": "zones",
         "parameters": {
@@ -38,6 +38,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.7131261Z",
-  "modifiedUtc": "2026-12-20T22:47:26.7131261Z"
+  "createdUtc": "2026-12-20T23:43:49.087346Z",
+  "modifiedUtc": "2026-12-20T23:43:49.087346Z"
 }

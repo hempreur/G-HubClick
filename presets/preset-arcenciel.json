@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-rainbow-2045c5c3",
+        "id": "preset-rainbow-3bfd0f68",
         "name": "Arc-en-ciel dynamique",
         "effectId": "rainbow",
         "parameters": {
@@ -38,6 +38,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.7130574Z",
-  "modifiedUtc": "2026-12-20T22:47:26.7130575Z"
+  "createdUtc": "2026-12-20T23:43:49.0872622Z",
+  "modifiedUtc": "2026-12-20T23:43:49.0872622Z"
 }

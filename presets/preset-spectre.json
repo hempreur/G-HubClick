@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-audio_spectrum-53e41833",
+        "id": "preset-audio_spectrum-65f68d85",
         "name": "Spectre audio sur cinq zones",
         "effectId": "audio_spectrum",
         "parameters": {
@@ -39,6 +39,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.7131333Z",
-  "modifiedUtc": "2026-12-20T22:47:26.7131333Z"
+  "createdUtc": "2026-12-20T23:43:49.0873531Z",
+  "modifiedUtc": "2026-12-20T23:43:49.0873531Z"
 }

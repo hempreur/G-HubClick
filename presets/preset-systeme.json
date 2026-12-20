@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-cputemp-085febc0",
+        "id": "preset-cputemp-3dec769e",
         "name": "Indicateur de température du processeur",
         "effectId": "cputemp",
         "parameters": {
@@ -38,6 +38,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.713155Z",
-  "modifiedUtc": "2026-12-20T22:47:26.713155Z"
+  "createdUtc": "2026-12-20T23:43:49.087373Z",
+  "modifiedUtc": "2026-12-20T23:43:49.087373Z"
 }

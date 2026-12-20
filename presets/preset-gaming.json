@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-cyberpunk-16ee569c",
+        "id": "preset-cyberpunk-2c83f86d",
         "name": "Mode cyberpunk",
         "effectId": "cyberpunk",
         "parameters": {
@@ -28,14 +28,19 @@
         ]
       },
       {
-        "id": "preset-keyreactive-be7ac0b4",
+        "id": "preset-keyreactive-338b9b6d",
         "name": "Frappes lumineuses",
         "effectId": "keyreactive",
         "parameters": {
-          "fond": "#000000",
+          "modecouleur": "fixe",
           "couleur": "#FFFFFF",
-          "duree": "0.35",
-          "aleatoire": "false"
+          "degrade": "0:#FF0040;0.25:#FFB000;0.5:#00FF80;0.75:#00B0FF;1:#B000FF",
+          "vitesseac": "1",
+          "saturation": "1",
+          "fondmode": "fixe",
+          "fond": "#000000",
+          "fondlum": "0.12",
+          "duree": "0.35"
         },
         "blend": "Ecran",
         "opacity": 1,
@@ -59,6 +64,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.7131117Z",
-  "modifiedUtc": "2026-12-20T22:47:26.7131117Z"
+  "createdUtc": "2026-12-20T23:43:49.0873274Z",
+  "modifiedUtc": "2026-12-20T23:43:49.0873274Z"
 }

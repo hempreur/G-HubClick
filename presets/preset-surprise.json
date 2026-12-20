@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-smartrandom-34031fac",
+        "id": "preset-smartrandom-5a1b6263",
         "name": "Animation aléatoire intelligente",
         "effectId": "smartrandom",
         "parameters": {
@@ -36,6 +36,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.7131586Z",
-  "modifiedUtc": "2026-12-20T22:47:26.7131586Z"
+  "createdUtc": "2026-12-20T23:43:49.0873791Z",
+  "modifiedUtc": "2026-12-20T23:43:49.0873792Z"
 }

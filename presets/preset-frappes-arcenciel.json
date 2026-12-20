@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "preset-frappes-arcenciel",
+  "name": "Frappes arc-en-ciel",
+  "isFavorite": true,
+  "lighting": {
+    "layers": [
+      {
+        "id": "preset-keyreactive-54c357cf",
+        "name": "Impacts arc-en-ciel",
+        "effectId": "keyreactive",
+        "parameters": {
+          "modecouleur": "arcenciel",
+          "couleur": "#00E5FF",
+          "degrade": "0:#FF0040;0.25:#FFB000;0.5:#00FF80;0.75:#00B0FF;1:#B000FF",
+          "vitesseac": "1",
+          "saturation": "1",
+          "fondmode": "arcenciel",
+          "fond": "#050510",
+          "fondlum": "0.12",
+          "duree": "0.8"
+        },
+        "blend": "Normal",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "preset-keyripple-d3e43a17",
+        "name": "Ondes arc-en-ciel",
+        "effectId": "keyripple",
+        "parameters": {
+          "modecouleur": "arcencielfrappe",
+          "couleur": "#7C4DFF",
+          "degrade": "0:#FF0040;0.25:#FFB000;0.5:#00FF80;0.75:#00B0FF;1:#B000FF",
+          "vitesseac": "1",
+          "saturation": "1",
+          "fondmode": "eteint",
+          "fond": "#000000",
+          "fondlum": "0.12",
+          "vitesse": "1.5",
+          "largeur": "0.15",
+          "duree": "1.2"
+        },
+        "blend": "Ecran",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "brightness": 1,
+    "zoneEnabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "applications": [],
+  "createdUtc": "2026-12-20T23:43:49.087335Z",
+  "modifiedUtc": "2026-12-20T23:43:49.087335Z"
+}

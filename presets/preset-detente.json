@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-aurora-c60d7f65",
+        "id": "preset-aurora-33bfda3a",
         "name": "Aurore boréale",
         "effectId": "aurora",
         "parameters": {
@@ -37,6 +37,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.713122Z",
-  "modifiedUtc": "2026-12-20T22:47:26.713122Z"
+  "createdUtc": "2026-12-20T23:43:49.0873416Z",
+  "modifiedUtc": "2026-12-20T23:43:49.0873417Z"
 }

@@ -6,7 +6,7 @@
   "lighting": {
     "layers": [
       {
-        "id": "preset-disco-115d3a56",
+        "id": "preset-disco-fe236759",
         "name": "Disco musical",
         "effectId": "disco",
         "parameters": {
@@ -36,6 +36,6 @@
     ]
   },
   "applications": [],
-  "createdUtc": "2026-12-20T22:47:26.7131298Z",
-  "modifiedUtc": "2026-12-20T22:47:26.7131298Z"
+  "createdUtc": "2026-12-20T23:43:49.0873493Z",
+  "modifiedUtc": "2026-12-20T23:43:49.0873494Z"
 }

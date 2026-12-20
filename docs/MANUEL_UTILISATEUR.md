@@ -54,6 +54,8 @@ Arc-en-ciel dynamique · Vague multicolore · Respiration lumineuse · Tempête 
 
 S'y ajoutent : Couleurs par zone, Dégradé personnalisé, Animation personnalisée et les modes musicaux (réaction aux basses, médiums et aigus, spectre sur cinq zones, pulsation au rythme, dégradés musicaux, détection des pics).
 
+**Couleurs des effets de frappe** : « Lumière réactive à la frappe » et « Onde lumineuse déclenchée par la frappe » acceptent six modes de couleur — fixe, arc-en-ciel évolutif, nouvelle teinte à chaque frappe, arc-en-ciel selon la zone, aléatoire, dégradé personnalisé — ainsi qu'un fond fixe, arc-en-ciel tamisé ou éteint. Le profil « Frappes arc-en-ciel » combine les deux effets.
+
 Chaque effet a ses propres paramètres (couleurs, dégradés, vitesse, intensité, direction, durée, fréquence…). « Appliquer au profil actif » remplace l'éclairage ; « Ajouter comme calque » le superpose.
 
 ## Créateur d'animations
@@ -123,6 +125,15 @@ L'icône permet d'ouvrir la fenêtre, de changer de profil, d'allumer/éteindre 
 ## Diagnostics
 
 Voir le *Guide d'installation*, section « En cas de problème ». Les effets matériels (respiration, cycle) envoient au clavier ses animations intégrées, qui continuent sans le logiciel ; « Reprendre le contrôle logiciel » revient à l'éclairage du profil.
+
+### Expérimental — adressage touche par touche
+
+Le G213 est documenté avec cinq zones. La carte « Expérimental » de la section Diagnostics vérifie sur votre propre clavier s'il accepte davantage :
+
+1. **Sonder des zones cachées** : le clavier s'éteint, puis les index de zone 6 à 31 sont envoyés un par un en blanc (1,6 s chacun). Si une partie du clavier s'allume, cliquez « Je vois une lumière » ; le résultat est affiché et journalisé.
+2. **Essai touche par touche** : si le clavier expose l'interface HID de 64 octets utilisée par les G410/G810, la rangée A Z E R T Y U I O P ^ $ est envoyée en damier rouge/bleu. Sinon, le logiciel l'indique : l'éclairage par touche est alors matériellement impossible.
+
+Ces essais n'envoient que des commandes de couleur (aucune écriture du firmware). « Reprendre le contrôle logiciel » rétablit votre profil.
 
 ## Confidentialité et sécurité
 

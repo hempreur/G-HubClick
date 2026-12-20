@@ -68,6 +68,12 @@ public sealed class DiagnosticsPage : PageBase
     private readonly KeyboardView _keyboard = new() { MaxHeight = 200 };
     private readonly Button _resume;
     private readonly DispatcherTimer _testTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private readonly TextBlock _probeStatus = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 6) };
+    private readonly Button _probeSeen;
+    private readonly DispatcherTimer _probeTimer = new() { Interval = TimeSpan.FromMilliseconds(1600) };
+    private readonly System.Collections.Generic.List<int> _probeFound = new();
+    private int _probeIndex;
+    private const int ProbeFirst = 6, ProbeLast = 31;
     private TestPatternSource? _test;
     private bool _engineStopped;
 
@@ -102,6 +108,19 @@ public sealed class DiagnosticsPage : PageBase
             _resume));
         cards.Add(Card(test, "Test de connexion"));
 
+        var exp = new StackPanel();
+        exp.Children.Add(Ui.Caption(
+            "Le G213 est documenté avec 5 zones. Ces deux essais vérifient sur VOTRE clavier s'il accepte un découpage plus fin. " +
+            "Ils n'envoient que des commandes de couleur (aucune écriture du firmware) ; « Reprendre le contrôle logiciel » rétablit votre profil.", "Dim"));
+        _probeSeen = Ui.MakeButton("💡 Je vois une lumière", (_, _) => ProbeSeen(), "AccentButton");
+        _probeSeen.Visibility = Visibility.Collapsed;
+        exp.Children.Add(Row(
+            Ui.MakeButton("1. Sonder des zones cachées (index 6 à 31)", (_, _) => StartZoneProbe()),
+            Ui.MakeButton("2. Essai touche par touche (rangée en damier)", (_, _) => StartPerKeyTest())));
+        _probeStatus.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+        exp.Children.Add(_probeStatus);
+        exp.Children.Add(Row(_probeSeen));
+        cards.Add(Card(exp, "Expérimental — adressage touche par touche"));
         cards.Add(Card(_stats, "Communication USB"));
         var inputs = new StackPanel();
         inputs.Children.Add(_inputs);
@@ -118,6 +137,7 @@ public sealed class DiagnosticsPage : PageBase
         Content = Scroll(root);
 
         _testTimer.Tick += (_, _) => TestTick();
+        _probeTimer.Tick += (_, _) => ProbeTick();
         S.Log.EntryAdded += e => Dispatcher.BeginInvoke(() => AddLog(e));
         S.DeviceStatusChanged += () => { if (IsVisible) Refresh(); };
     }
@@ -131,6 +151,7 @@ public sealed class DiagnosticsPage : PageBase
 
     public override void OnHidden()
     {
+        if (_probeTimer.IsEnabled) FinishProbe(interrupted: true);
         StopTest();
         if (_engineStopped) ResumeEngine();
     }
@@ -237,6 +258,132 @@ public sealed class DiagnosticsPage : PageBase
         catch (Exception ex)
         {
             S.Log.Error("Diagnostic", "Échec de l'effet matériel : " + ex.Message);
+            ResumeEngine();
+        }
+    }
+
+    // ------------------------------------------------------------ expérimental : adressage fin
+
+    private G213Keyboard? RequireRealKeyboard()
+    {
+        if (S.Devices.RealDevice is G213Keyboard kb) return kb;
+        Ui.Error(Window.GetWindow(this), "Cet essai nécessite le G213 physique connecté (il est sans objet en mode simulation).");
+        return null;
+    }
+
+    private void PauseEngineForExperiment()
+    {
+        StopTest();
+        if (!_engineStopped)
+        {
+            S.Engine.Stop();
+            _engineStopped = true;
+        }
+        _resume.Visibility = Visibility.Visible;
+    }
+
+    private void StartZoneProbe()
+    {
+        var kb = RequireRealKeyboard();
+        if (kb is null) return;
+        PauseEngineForExperiment();
+        _probeFound.Clear();
+        _probeIndex = ProbeFirst;
+        try
+        {
+            kb.SetAllZones(RgbColor.Black);
+            kb.SendExperimental(G213Protocol.ProbeZone((byte)_probeIndex, RgbColor.White));
+        }
+        catch (Exception ex)
+        {
+            S.Log.Error("Expérimental", "Sondage interrompu : " + ex.Message);
+            ResumeEngine();
+            return;
+        }
+        _probeSeen.Visibility = Visibility.Visible;
+        UpdateProbeStatus();
+        _probeTimer.Start();
+        S.Log.Info("Expérimental", $"Sondage des index de zone {ProbeFirst} à {ProbeLast} (clavier éteint, chaque index envoyé en blanc).");
+    }
+
+    private void UpdateProbeStatus()
+        => _probeStatus.Text = $"Index {_probeIndex} envoyé en blanc ({_probeIndex - ProbeFirst + 1}/{ProbeLast - ProbeFirst + 1}). " +
+                               "Regardez le clavier : si une partie s'allume, cliquez « Je vois une lumière ».";
+
+    private void ProbeSeen()
+    {
+        if (!_probeFound.Contains(_probeIndex)) _probeFound.Add(_probeIndex);
+        S.Log.Info("Expérimental", $"Lumière signalée pour l'index {_probeIndex}.");
+    }
+
+    private void ProbeTick()
+    {
+        if (S.Devices.RealDevice is not G213Keyboard kb) { FinishProbe(interrupted: true); return; }
+        try
+        {
+            kb.SetAllZones(RgbColor.Black);
+            _probeIndex++;
+            if (_probeIndex > ProbeLast) { FinishProbe(interrupted: false); return; }
+            kb.SendExperimental(G213Protocol.ProbeZone((byte)_probeIndex, RgbColor.White));
+            UpdateProbeStatus();
+        }
+        catch (Exception ex)
+        {
+            S.Log.Error("Expérimental", "Sondage interrompu : " + ex.Message);
+            FinishProbe(interrupted: true);
+        }
+    }
+
+    private void FinishProbe(bool interrupted)
+    {
+        _probeTimer.Stop();
+        _probeSeen.Visibility = Visibility.Collapsed;
+        string result = interrupted
+            ? "Sondage interrompu."
+            : _probeFound.Count == 0
+                ? "Aucun index supplémentaire n'a allumé le clavier : votre G213 n'accepte que les zones 1 à 5."
+                : "Index ayant allumé une partie du clavier : " + string.Join(", ", _probeFound) +
+                  ". Notez quelles touches s'allumaient : ces zones supplémentaires pourront être ajoutées au logiciel.";
+        _probeStatus.Text = result;
+        S.Log.Info("Expérimental", result);
+        ResumeEngine();
+        _probeStatus.Text = result;
+    }
+
+    // Rangée « A Z E R T Y U I O P ^ $ » (codes d'usage HID des positions physiques).
+    private static readonly byte[] TopLetterRow = { 0x14, 0x1A, 0x08, 0x15, 0x17, 0x1C, 0x18, 0x0C, 0x12, 0x13, 0x2F, 0x30 };
+
+    private void StartPerKeyTest()
+    {
+        var kb = RequireRealKeyboard();
+        if (kb is null) return;
+        var opened = S.Devices.OpenInterfaceWithOutputLength(G213Protocol.PerKeyReportLength);
+        if (opened is null)
+        {
+            const string msg = "Votre G213 n'expose aucune interface HID acceptant les trames « touche par touche » de 64 octets " +
+                               "(celles des G410/G810). Le clavier ne peut donc pas recevoir de couleur par touche : c'est une limite matérielle, " +
+                               "l'éclairage reste en 5 zones. Le sondage des zones cachées (essai 1) reste possible.";
+            _probeStatus.Text = msg;
+            S.Log.Info("Expérimental", msg);
+            ListInterfaces();
+            return;
+        }
+        PauseEngineForExperiment();
+        try
+        {
+            using var transport = opened.Value.Transport;
+            kb.SetAllZones(RgbColor.Black);
+            var keys = TopLetterRow.Select((code, i) => (code, i % 2 == 0 ? new RgbColor(255, 0, 40) : new RgbColor(0, 90, 255))).ToList();
+            transport.Write(G213Protocol.PerKeyFrame(keys));
+            kb.SendExperimental(G213Protocol.PerKeyCommit());
+            _probeStatus.Text = "Trame envoyée : la rangée A Z E R T Y U I O P ^ $ devrait s'afficher en damier rouge/bleu, le reste éteint. " +
+                                "Si c'est le cas, l'éclairage par touche est possible sur votre clavier : signalez-le. Sinon, seules les 5 zones sont pilotables.";
+            S.Log.Info("Expérimental", $"Trame par touche envoyée sur {opened.Value.Info}.");
+        }
+        catch (Exception ex)
+        {
+            _probeStatus.Text = "Le clavier a refusé la trame par touche : " + ex.Message + ". L'éclairage reste limité aux 5 zones.";
+            S.Log.Info("Expérimental", _probeStatus.Text);
             ResumeEngine();
         }
     }
