@@ -25,7 +25,8 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $v = '1.0.0'
+          $props = Get-Content Directory.Build.props -Raw
+          $v = [regex]::Match($props, '<Version>([^<]+)</Version>').Groups[1].Value
           if ('${{ github.ref }}' -like 'refs/tags/v*') { $v = '${{ github.ref_name }}'.TrimStart('v') }
           "value=$v" >> $env:GITHUB_OUTPUT
 
@@ -81,19 +82,22 @@ jobs:
             publish/*.zip
             publish/*Setup*.exe
 
-      - name: Publier la release GitHub
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publier la release GitHub (nouvelle version)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $v = '${{ steps.version.outputs.value }}'
+          gh release view "v$v" 2>&1 | Out-Null
+          if ($LASTEXITCODE -eq 0) { Write-Host "La release v$v existe déjà."; exit 0 }
           Copy-Item publish/app/RGBFusionStudio.exe "publish/RGBFusionStudio-$v-win-x64.exe"
-          gh release create '${{ github.ref_name }}' `
+          gh release create "v$v" `
             "publish/RGBFusionStudio-$v-win-x64.exe" `
             "publish/RGBFusionStudio-$v-portable-win-x64.zip" `
             "publish/RGBFusionStudio-Setup-$v-win-x64.exe" `
-            --title "RGB Fusion Studio $v" --notes-file docs/NOTES_DE_VERSION.md
+            --target '${{ github.sha }}' --title "RGB Fusion Studio $v" --notes-file docs/NOTES_DE_VERSION.md
+          exit $LASTEXITCODE
 
       - name: Publier journaux et captures d'écran (branche ci-results)
         if: always() && github.event_name == 'push'
