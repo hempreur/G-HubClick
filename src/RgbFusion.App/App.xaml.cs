@@ -18,6 +18,7 @@ public partial class App : Application
     private EventWaitHandle? _showEvent;
     private AppServices? _services;
     private MainWindow? _window;
+    private AutoTest? _autoTest;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -45,6 +46,9 @@ public partial class App : Application
         string exeDir = AppContext.BaseDirectory;
         bool portable = File.Exists(Path.Combine(exeDir, "portable.txt"));
         var paths = DataPaths.Default(portable, exeDir);
+        int autoIndex = Array.FindIndex(e.Args, a => a.Equals("--autotest", StringComparison.OrdinalIgnoreCase));
+        string? autoDir = autoIndex >= 0 && autoIndex + 1 < e.Args.Length ? e.Args[autoIndex + 1] : null;
+        if (autoDir != null) paths = new DataPaths(Path.Combine(autoDir, "donnees"));
 
         try
         {
@@ -57,10 +61,24 @@ public partial class App : Application
             return;
         }
 
+        if (autoDir != null)
+        {
+            _services.Settings.ForceSimulation = true;
+            _services.Settings.CloseToTray = false;
+            _services.ApplySettings();
+        }
         ThemeManager.Apply(_services.Settings.Theme);
         _window = new MainWindow();
         MainWindow = _window;
         _services.Start();
+
+        if (autoDir != null)
+        {
+            _autoTest = new AutoTest(_window, autoDir);
+            _window.Show();
+            _autoTest.Run();
+            return;
+        }
 
         bool fromStartup = e.Args.Any(a => a.Equals("--demarrage", StringComparison.OrdinalIgnoreCase));
         if (fromStartup && _services.Settings.StartMinimized) _window.InitializeHidden();
@@ -70,6 +88,12 @@ public partial class App : Application
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         _services?.Log.Error("Interface", e.Exception.ToString());
+        if (_autoTest != null)
+        {
+            _autoTest.RecordError(e.Exception.ToString());
+            e.Handled = true;
+            return;
+        }
         MessageBox.Show("Une erreur inattendue s'est produite. Elle a été enregistrée dans le journal (section Diagnostics).\n\n" + e.Exception.Message,
             "RGB Fusion Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;

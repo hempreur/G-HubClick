@@ -15,9 +15,9 @@ jobs:
     name: Compiler, tester et empaqueter (Windows x64)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '8.0.x'
 
@@ -40,6 +40,35 @@ jobs:
         run: |
           dotnet run --project tests/RgbFusion.Tests -c Release --no-build 2>&1 | Tee-Object -FilePath tests.log
           exit $LASTEXITCODE
+
+      - name: Test de démarrage de l'interface (9 sections, captures d'écran)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Recurse src/RgbFusion.App/bin/Release -Filter RGBFusionStudio.exe | Select-Object -First 1
+          $out = Join-Path $PWD 'captures'
+          $p = Start-Process $exe.FullName -ArgumentList '--autotest', "`"$out`"" -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); Write-Error "L'application ne s'est pas terminée."; exit 1 }
+          Get-Content "$out/rapport.txt"
+          exit $p.ExitCode
+
+      - name: Publier les captures d'écran
+        if: always() && github.event_name == 'push'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path captures)) { exit 0 }
+          $tmp = Join-Path $env:RUNNER_TEMP 'captures-repo'
+          git clone --depth 1 --no-checkout "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" $tmp
+          Push-Location $tmp
+          git checkout --orphan ci-captures
+          git rm -rf --cached . 2>$null | Out-Null
+          Remove-Item * -Recurse -Force -Exclude .git -ErrorAction SilentlyContinue
+          Copy-Item "$env:GITHUB_WORKSPACE/captures/*.png", "$env:GITHUB_WORKSPACE/captures/*.txt" . -ErrorAction SilentlyContinue
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -m "Captures ${{ github.sha }}"
+          git push -f origin ci-captures
+          Pop-Location
 
       - name: Publier l'exécutable Windows 11 x64
         run: dotnet publish src/RgbFusion.App/RgbFusion.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=${{ steps.version.outputs.value }} -o publish/app

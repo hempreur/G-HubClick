@@ -81,6 +81,7 @@ public sealed class AppServices : IDisposable
             Animations.Set(demo);
         }
 
+        Dispatcher = new FrameDispatcher(() => Devices!.Current);
         Devices = new DeviceManager(
             OperatingSystem.IsWindows() ? new WindowsHidEnumerator() : new UnsupportedHidEnumerator(),
             new IKeyboardDriver[] { new G213Driver() },
@@ -92,7 +93,6 @@ public sealed class AppServices : IDisposable
             _ui.BeginInvoke(() => DeviceStatusChanged?.Invoke());
         };
 
-        Dispatcher = new FrameDispatcher(() => Devices.Current);
         Dispatcher.SendFailed += (_, msg) => Log.Error("USB", msg);
         Inputs = new InputHub(Log);
         Engine = new LightingEngine(Dispatcher, Inputs) { Animations = Animations, TargetFps = Settings.TargetFps, LightsOn = Settings.LightsOn };
