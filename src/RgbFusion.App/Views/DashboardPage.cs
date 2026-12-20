@@ -41,7 +41,7 @@ public sealed class DashboardPage : PageBase
 
         root.Children.Add(Card(_keyboard));
 
-        var grid = new UniformGrid { Columns = 2 };
+        var cards = new System.Collections.Generic.List<UIElement>();
         // Périphérique
         var dev = new StackPanel();
         _deviceDetail.SetResourceReference(TextBlock.ForegroundProperty, "TextDimBrush");
@@ -49,7 +49,7 @@ public sealed class DashboardPage : PageBase
         dev.Children.Add(_deviceName);
         dev.Children.Add(_modeChip);
         dev.Children.Add(_deviceDetail);
-        grid.Children.Add(Card(dev, "Périphérique"));
+        cards.Add(Card(dev, "Périphérique"));
 
         // Profil actif
         var prof = new StackPanel();
@@ -58,7 +58,7 @@ public sealed class DashboardPage : PageBase
         prof.Children.Add(_profileReason);
         prof.Children.Add(Ui.Caption("Favoris"));
         prof.Children.Add(_favorites);
-        grid.Children.Add(Card(prof, "Profil actif"));
+        cards.Add(Card(prof, "Profil actif"));
 
         // Éclairage
         var light = new StackPanel();
@@ -67,12 +67,12 @@ public sealed class DashboardPage : PageBase
         light.Children.Add(Ui.Caption("Luminosité du profil"));
         light.Children.Add(Row(_brightness, _brightnessValue));
         _brightnessValue.Margin = new Thickness(10, 2, 0, 0);
-        grid.Children.Add(Card(light, "Éclairage"));
+        cards.Add(Card(light, "Éclairage"));
 
         // Performances
         _stats.SetResourceReference(TextBlock.ForegroundProperty, "TextDimBrush");
-        grid.Children.Add(Card(_stats, "Performances"));
-        root.Children.Add(grid);
+        cards.Add(Card(_stats, "Performances"));
+        root.Children.Add(TwoColumns(cards.ToArray()));
 
         Content = Scroll(root);
 

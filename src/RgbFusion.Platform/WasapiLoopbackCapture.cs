@@ -45,6 +45,7 @@ public sealed class WasapiLoopbackCapture : IDisposable
         _running = false;
         _thread?.Join(1500);
         _thread = null;
+        LastError = null;
         _analyzer.Reset();
     }
 

@@ -77,14 +77,14 @@ public sealed class DiagnosticsPage : PageBase
         root.Children.Add(Header("Diagnostics",
             "Vérifiez la détection du clavier, testez chaque zone et consultez le journal. Les tests sur le clavier physique se valident visuellement : regardez le clavier pendant le test."));
 
-        var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2 };
+        var cards = new System.Collections.Generic.List<UIElement>();
         var dev = new StackPanel();
         dev.Children.Add(_device);
         dev.Children.Add(Row(
             Ui.MakeButton("Rechercher le clavier", (_, _) => { S.Devices.Scan(); Refresh(); }),
             Ui.MakeButton("Lister les interfaces HID Logitech", (_, _) => ListInterfaces())));
         dev.Children.Add(_interfaces);
-        grid.Children.Add(Card(dev, "Connexion au clavier"));
+        cards.Add(Card(dev, "Connexion au clavier"));
 
         var test = new StackPanel();
         test.Children.Add(Ui.Caption("La mire allume chaque zone séparément puis tout le clavier en rouge, vert, bleu et blanc. Vérifiez que chaque étape correspond à ce que vous voyez.", "Dim"));
@@ -100,14 +100,14 @@ public sealed class DiagnosticsPage : PageBase
             Ui.MakeButton("Respiration matérielle", (_, _) => Hardware(k => k.StartHardwareBreathing(new RgbColor(0, 229, 255), 3000))),
             Ui.MakeButton("Cycle matériel", (_, _) => Hardware(k => k.StartHardwareCycle(6000))),
             _resume));
-        grid.Children.Add(Card(test, "Test de connexion"));
+        cards.Add(Card(test, "Test de connexion"));
 
-        grid.Children.Add(Card(_stats, "Communication USB"));
+        cards.Add(Card(_stats, "Communication USB"));
         var inputs = new StackPanel();
         inputs.Children.Add(_inputs);
         inputs.Children.Add(Row(Ui.MakeButton("Lire les capteurs maintenant", (_, _) => ReadSensors())));
-        grid.Children.Add(Card(inputs, "Entrées et services"));
-        root.Children.Add(grid);
+        cards.Add(Card(inputs, "Entrées et services"));
+        root.Children.Add(TwoColumns(cards.ToArray()));
 
         var log = new StackPanel();
         log.Children.Add(_log);

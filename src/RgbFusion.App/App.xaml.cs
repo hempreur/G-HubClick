@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Windows.Markup;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -23,6 +25,15 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Interface entièrement en français (dates, nombres), quelle que soit la langue de Windows.
+        var fr = new CultureInfo("fr-FR");
+        CultureInfo.DefaultThreadCurrentCulture = fr;
+        CultureInfo.DefaultThreadCurrentUICulture = fr;
+        Thread.CurrentThread.CurrentCulture = fr;
+        Thread.CurrentThread.CurrentUICulture = fr;
+        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(fr.IetfLanguageTag)));
 
         // Instance unique : une seconde exécution ramène simplement la fenêtre existante.
         _mutex = new Mutex(true, MutexName, out bool created);

@@ -172,7 +172,7 @@ public sealed class MusicPage : SyncPageBase
 public sealed class ScreenPage : SyncPageBase
 {
     private readonly ParameterEditor _editor = new();
-    private readonly ComboBox _monitor = new() { MinWidth = 280, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly ComboBox _monitor = new() { MinWidth = 200, MaxWidth = 300, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 8, 8) };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
     private readonly EffectDescriptor _descriptor = EffectLibrary.Find("screensync")!;
     private readonly EffectDescriptor _visibleSettings;

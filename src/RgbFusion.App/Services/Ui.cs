@@ -40,7 +40,7 @@ public static class Ui
 
     public static CheckBox Switch(string text, bool value, Action<bool> changed)
     {
-        var c = new CheckBox { Content = text, IsChecked = value };
+        var c = new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = value };
         c.SetResourceReference(FrameworkElement.StyleProperty, "Switch");
         c.Checked += (_, _) => changed(true);
         c.Unchecked += (_, _) => changed(false);

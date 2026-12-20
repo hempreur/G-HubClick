@@ -27,9 +27,9 @@ public sealed class ColorPicker : UserControl
     private readonly Border _hueThumb = new() { Width = 6, Height = 20, CornerRadius = new CornerRadius(3), BorderBrush = Brushes.White, BorderThickness = new Thickness(2), IsHitTestVisible = false };
     private readonly Border _swatch = new() { Width = 46, Height = 46, CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1) };
     private readonly TextBox _hex = new() { Width = 96 };
-    private readonly TextBox _r = new() { Width = 52 }, _g = new() { Width = 52 }, _b = new() { Width = 52 };
-    private readonly TextBox _hh = new() { Width = 52 }, _ss = new() { Width = 52 }, _vv = new() { Width = 52 };
-    private readonly ComboBox _palettes = new() { Width = 150, Margin = new Thickness(0, 0, 6, 0) };
+    private readonly TextBox _r = new() { Width = 64 }, _g = new() { Width = 64 }, _b = new() { Width = 64 };
+    private readonly TextBox _hh = new() { Width = 64 }, _ss = new() { Width = 64 }, _vv = new() { Width = 64 };
+    private readonly ComboBox _palettes = new() { Width = 150, Margin = new Thickness(0, 0, 6, 8) };
     private readonly WrapPanel _paletteSwatches = new();
     private readonly WrapPanel _recent = new();
 
@@ -86,7 +86,7 @@ public sealed class ColorPicker : UserControl
 
         // Palettes favorites
         root.Children.Add(Ui.Caption("Palettes favorites"));
-        var palRow = new StackPanel { Orientation = Orientation.Horizontal };
+        var palRow = new WrapPanel();
         palRow.Children.Add(_palettes);
         var add = Ui.MakeButton("+", (_, _) => AddToPalette(), tooltip: "Ajouter la couleur actuelle à la palette");
         add.Padding = new Thickness(10, 4, 10, 4);

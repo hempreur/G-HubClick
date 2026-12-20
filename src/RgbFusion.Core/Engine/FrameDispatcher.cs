@@ -26,6 +26,14 @@ public sealed class FrameDispatcher
     /// <summary>Cadence maximale d'envoi au périphérique (images par seconde).</summary>
     public double MaxRate { get; set; } = 30;
 
+    /// <summary>
+    /// Écart par canal (0..255) en dessous duquel une variation n'est pas renvoyée immédiatement (imperceptible).
+    /// Les petites différences restantes sont envoyées au plus une fois par seconde, afin que la couleur finale soit exacte.
+    /// </summary>
+    public int ColorTolerance { get; set; } = 2;
+
+    private double _lastSettle = double.NegativeInfinity;
+
     public long PacketsSent => Interlocked.Read(ref _packets);
     public long Errors => Interlocked.Read(ref _errors);
     public long FramesSent => Interlocked.Read(ref _frames);
@@ -38,6 +46,11 @@ public sealed class FrameDispatcher
     {
         lock (_lock) _needsFullRefresh = true;
     }
+
+    private bool NeedsSend(RgbColor target, int zone, bool settle)
+        => _needsFullRefresh
+           || target.MaxChannelDifference(_sent[zone]) > ColorTolerance
+           || (settle && target != _sent[zone]);
 
     /// <summary>Soumet une image. Retourne le nombre de paquets envoyés.</summary>
     public int Submit(ReadOnlySpan<RgbColor> frame, double now)
@@ -56,11 +69,13 @@ public sealed class FrameDispatcher
             double rate = Math.Min(MaxRate, Math.Max(1, device.Capabilities.MaxUpdatesPerSecond));
             if (!_needsFullRefresh && now - _lastSend < 1.0 / rate - 1e-6) return 0;
 
+            bool settle = now - _lastSettle >= 1.0;
+
             int changed = 0;
             bool allSame = true;
             for (int i = 0; i < zoneCount; i++)
             {
-                if (_needsFullRefresh || frame[i] != _sent[i]) changed++;
+                if (NeedsSend(frame[i], i, settle)) changed++;
                 if (frame[i] != frame[0]) allSame = false;
             }
             if (changed == 0) return 0;
@@ -78,7 +93,7 @@ public sealed class FrameDispatcher
                 {
                     for (int i = 0; i < zoneCount; i++)
                     {
-                        if (!_needsFullRefresh && frame[i] == _sent[i]) continue;
+                        if (!NeedsSend(frame[i], i, settle)) continue;
                         device.SetZoneColor(i, frame[i]);
                         _sent[i] = frame[i];
                         packets++;
@@ -86,6 +101,7 @@ public sealed class FrameDispatcher
                 }
                 _needsFullRefresh = false;
                 _lastSend = now;
+                if (settle) _lastSettle = now;
                 Interlocked.Add(ref _packets, packets);
                 Interlocked.Increment(ref _frames);
                 return packets;

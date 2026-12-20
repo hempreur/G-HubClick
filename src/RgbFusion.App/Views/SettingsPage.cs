@@ -29,7 +29,7 @@ public sealed class SettingsPage : PageBase
         _root.Children.Clear();
         _root.Children.Add(Header("Paramètres", "Tous les réglages sont enregistrés localement et appliqués immédiatement."));
 
-        var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2 };
+        var cards = new System.Collections.Generic.List<UIElement>();
 
         // Apparence
         var look = new StackPanel();
@@ -40,7 +40,7 @@ public sealed class SettingsPage : PageBase
         dark.Checked += (_, _) => { st.Theme = AppTheme.Sombre; ThemeManager.Apply(st.Theme); Save(); };
         light.Checked += (_, _) => { st.Theme = AppTheme.Clair; ThemeManager.Apply(st.Theme); Save(); };
         look.Children.Add(Row(dark, light));
-        grid.Children.Add(Card(look, "Apparence"));
+        cards.Add(Card(look, "Apparence"));
 
         // Démarrage
         var start = new StackPanel();
@@ -61,7 +61,7 @@ public sealed class SettingsPage : PageBase
         start.Children.Add(Ui.Switch("Démarrer réduit dans la zone de notification", st.StartMinimized, on => { st.StartMinimized = on; Save(); }));
         start.Children.Add(Ui.Switch("La fermeture de la fenêtre laisse l'application en arrière-plan", st.CloseToTray, on => { st.CloseToTray = on; Save(); }));
         start.Children.Add(Ui.Caption("Le dernier profil utilisé est toujours restauré au démarrage.", "Dim"));
-        grid.Children.Add(Card(start, "Démarrage et arrière-plan"));
+        cards.Add(Card(start, "Démarrage et arrière-plan"));
 
         // Performances
         var perf = new StackPanel();
@@ -72,7 +72,7 @@ public sealed class SettingsPage : PageBase
         perf.Children.Add(fps);
         perf.Children.Add(fpsValue);
         perf.Children.Add(Ui.Caption("Le G213 est limité à 30 mises à jour par seconde ; seules les zones modifiées sont envoyées afin d'éviter un trafic USB excessif.", "Dim"));
-        grid.Children.Add(Card(perf, "Performances"));
+        cards.Add(Card(perf, "Performances"));
 
         // Énergie
         var power = new StackPanel();
@@ -95,14 +95,14 @@ public sealed class SettingsPage : PageBase
         exit.SelectedIndex = (int)st.OnExit;
         exit.SelectionChanged += (_, _) => { if (exit.SelectedItem is ComboBoxItem it) { st.OnExit = (ExitBehavior)it.Tag; Save(); } };
         power.Children.Add(exit);
-        grid.Children.Add(Card(power, "Énergie, veille et session"));
+        cards.Add(Card(power, "Énergie, veille et session"));
 
         // Périphérique
         var dev = new StackPanel();
         dev.Children.Add(Ui.Switch("Forcer le mode simulation (ne jamais piloter le clavier)", st.ForceSimulation, on => { st.ForceSimulation = on; Save(); }));
         dev.Children.Add(Ui.Switch("Signaler les autres logiciels RGB en cours d'exécution", st.WarnRgbConflicts, on => { st.WarnRgbConflicts = on; Save(); }));
         dev.Children.Add(Ui.Caption("RGB Fusion Studio communique directement avec le clavier par le pilote HID de Windows. G HUB et OpenRGB ne sont pas nécessaires ; s'ils sont ouverts, ils peuvent écraser les couleurs.", "Dim"));
-        grid.Children.Add(Card(dev, "Périphérique"));
+        cards.Add(Card(dev, "Périphérique"));
 
         // Données
         var data = new StackPanel();
@@ -117,8 +117,8 @@ public sealed class SettingsPage : PageBase
                 ThemeManager.Apply(S.Settings.Theme);
                 Build();
             })));
-        grid.Children.Add(Card(data, "Données locales"));
-        _root.Children.Add(grid);
+        cards.Add(Card(data, "Données locales"));
+        _root.Children.Add(TwoColumns(cards.ToArray()));
 
         // Raccourcis
         var hk = new StackPanel();

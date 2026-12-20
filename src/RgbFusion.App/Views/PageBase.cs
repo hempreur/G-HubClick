@@ -51,6 +51,21 @@ public abstract class PageBase : UserControl
     protected static ScrollViewer Scroll(UIElement content)
         => new() { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(0, 0, 8, 0) };
 
+    /// <summary>Répartit des cartes sur deux colonnes de hauteur indépendante.</summary>
+    protected static Grid TwoColumns(params UIElement[] items)
+    {
+        var g = new Grid();
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var left = new StackPanel();
+        var right = new StackPanel();
+        Grid.SetColumn(right, 1);
+        for (int i = 0; i < items.Length; i++) (i % 2 == 0 ? left : right).Children.Add(items[i]);
+        g.Children.Add(left);
+        g.Children.Add(right);
+        return g;
+    }
+
     protected static WrapPanel Row(params UIElement[] items)
     {
         var w = new WrapPanel { Orientation = Orientation.Horizontal };

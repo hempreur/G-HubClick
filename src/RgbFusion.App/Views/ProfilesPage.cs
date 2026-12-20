@@ -142,7 +142,7 @@ public sealed class ProfilesPage : PageBase
         _detail.Children.Add(apps);
 
         var input = new TextBox { Width = 200, Margin = new Thickness(0, 0, 8, 8) };
-        var running = new ComboBox { Width = 220, Margin = new Thickness(0, 0, 8, 8) };
+        var running = new ComboBox { Width = 220, Margin = new Thickness(0, 0, 8, 8), HorizontalAlignment = HorizontalAlignment.Left };
         running.DropDownOpened += (_, _) =>
         {
             running.Items.Clear();

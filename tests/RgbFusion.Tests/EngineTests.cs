@@ -651,6 +651,19 @@ public static class DeviceTests
     }
 
     [Test]
+    public static void DispatcherSkipsImperceptibleChangesButConverges()
+    {
+        var sim = new SimulatedKeyboard();
+        var d = new FrameDispatcher(() => sim) { MaxRate = 100 };
+        var frame = Enumerable.Repeat(new RgbColor(100, 100, 100), 5).ToArray();
+        d.Submit(frame, 0);
+        frame[1] = new RgbColor(101, 100, 100);
+        Assert.Equal(0, d.Submit(frame, 0.5), "Variation de 1 ignorée immédiatement");
+        Assert.Equal(1, d.Submit(frame, 1.2), "Puis envoyée lors du rattrapage");
+        Assert.Equal(new RgbColor(101, 100, 100), sim.Colors[1]);
+    }
+
+    [Test]
     public static void DispatcherCountsErrorsAndResendsAfterwards()
     {
         var t = new FakeTransport();

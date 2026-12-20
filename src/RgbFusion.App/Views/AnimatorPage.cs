@@ -26,9 +26,9 @@ public sealed class AnimatorPage : PageBase
     private readonly TimelineFrameSource _player = new();
     private readonly DispatcherTimer _saveTimer;
 
-    private readonly ListBox _list = new() { MinHeight = 200 };
+    private readonly ListBox _list = new() { MinHeight = 160, MaxHeight = 320 };
     private readonly TimelineControl _timeline = new();
-    private readonly KeyboardView _keyboard = new() { MaxHeight = 250 };
+    private readonly KeyboardView _keyboard = new() { MaxHeight = 300 };
     private readonly TextBlock _time = new() { FontSize = 15, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 16, 8), MinWidth = 130 };
     private readonly Button _playButton;
     private readonly Button _undo;
@@ -36,10 +36,10 @@ public sealed class AnimatorPage : PageBase
     private readonly CheckBox _onDevice;
 
     private readonly TextBox _name = new();
-    private readonly TextBox _duration = new() { Width = 80 };
+    private readonly TextBox _duration = new() { Width = 80, Margin = new Thickness(0, 0, 10, 8) };
     private readonly CheckBox _scaleKeys = new() { Content = "Étirer les images clés", IsChecked = true };
     private readonly ComboBox _loop = new() { MinWidth = 180 };
-    private readonly TextBox _loopCount = new() { Width = 60 };
+    private readonly TextBox _loopCount = new() { Width = 70, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly ColorButton _newColor = new(new RgbColor(0, 229, 255));
     private readonly StackPanel _inspector = new();
     private readonly ComboBox _overlayEffect = new() { MinWidth = 200 };
@@ -57,11 +57,34 @@ public sealed class AnimatorPage : PageBase
             "Double-cliquez sur une piste pour ajouter une image clé, glissez pour déplacer (Alt : sans aimantation), Ctrl+clic pour sélectionner plusieurs images. " +
             "Raccourcis : Ctrl+Z / Ctrl+Y, Suppr, Ctrl+D (dupliquer), Espace (lecture). Enregistrement automatique."));
 
-        var body = new Grid();
-        Grid.SetRow(body, 1);
-        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(250) });
-        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(320) });
+        var body = new StackPanel();
+        var scroll = Scroll(body);
+        Grid.SetRow(scroll, 1);
+
+        // ---- Transport et timeline (pleine largeur)
+        var top = new StackPanel();
+        _playButton = Ui.MakeButton("▶ Lecture", (_, _) => TogglePlay(), "AccentButton");
+        _undo = Ui.MakeButton("↶ Annuler", (_, _) => Undo());
+        _redo = Ui.MakeButton("↷ Rétablir", (_, _) => Redo());
+        _onDevice = Ui.Switch("Aperçu sur le clavier physique", false, _ => UpdatePreviewTarget());
+        _onDevice.Margin = new Thickness(8, 0, 0, 8);
+        top.Children.Add(Row(
+            _playButton,
+            Ui.MakeButton("■ Arrêt", (_, _) => { _player.Stop(); RefreshTransport(); }),
+            _time, _undo, _redo, _onDevice));
+        var timelineHost = new Border { CornerRadius = new CornerRadius(10), ClipToBounds = true, Child = _timeline, Margin = new Thickness(0, 0, 0, 10), BorderThickness = new Thickness(1) };
+        timelineHost.SetResourceReference(Border.BorderBrushProperty, "LineBrush");
+        top.Children.Add(timelineHost);
+        top.Children.Add(Row(
+            Ui.MakeButton("Dupliquer la sélection", (_, _) => DuplicateSelection()),
+            Ui.MakeButton("Supprimer la sélection", (_, _) => DeleteSelection()),
+            Ui.MakeButton("Utiliser dans le profil actif", (_, _) => UseInProfile(), "AccentButton")));
+        body.Children.Add(Card(top, "Timeline"));
+
+        var bottom = new Grid();
+        bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(250) });
+        bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(330) });
 
         // ---- Liste des animations
         var left = new StackPanel();
@@ -73,30 +96,14 @@ public sealed class AnimatorPage : PageBase
             Ui.MakeButton("Importer JSON", (_, _) => Import()),
             Ui.MakeButton("Exporter JSON", (_, _) => Export())));
         left.Children.Add(Row(Ui.MakeButton("Supprimer", (_, _) => DeleteAnimation(), "DangerButton")));
-        var leftCard = Card(Scroll(left), "Mes animations");
+        var leftCard = Card(left, "Mes animations");
         Grid.SetColumn(leftCard, 0);
-        body.Children.Add(leftCard);
+        bottom.Children.Add(leftCard);
 
-        // ---- Timeline et transport
-        var center = new StackPanel();
-        _playButton = Ui.MakeButton("▶ Lecture", (_, _) => TogglePlay(), "AccentButton");
-        _undo = Ui.MakeButton("↶ Annuler", (_, _) => Undo());
-        _redo = Ui.MakeButton("↷ Rétablir", (_, _) => Redo());
-        _onDevice = Ui.Switch("Aperçu sur le clavier physique", false, _ => UpdatePreviewTarget());
-        _onDevice.Margin = new Thickness(8, 0, 0, 8);
-        center.Children.Add(Row(
-            _playButton,
-            Ui.MakeButton("■ Arrêt", (_, _) => { _player.Stop(); RefreshTransport(); }),
-            _time, _undo, _redo, _onDevice));
-        center.Children.Add(Card(_timeline, null, new Thickness(0, 0, 0, 10)));
-        center.Children.Add(Row(
-            Ui.MakeButton("Dupliquer la sélection", (_, _) => DuplicateSelection()),
-            Ui.MakeButton("Supprimer la sélection", (_, _) => DeleteSelection()),
-            Ui.MakeButton("Utiliser dans le profil actif", (_, _) => UseInProfile(), "AccentButton")));
-        center.Children.Add(Card(_keyboard, null, new Thickness(0, 4, 0, 0)));
-        var centerCard = Card(Scroll(center));
-        Grid.SetColumn(centerCard, 1);
-        body.Children.Add(centerCard);
+        // ---- Aperçu
+        var kbCard = Card(_keyboard, "Aperçu");
+        Grid.SetColumn(kbCard, 1);
+        bottom.Children.Add(kbCard);
 
         // ---- Propriétés
         var right = new StackPanel();
@@ -126,10 +133,11 @@ public sealed class AnimatorPage : PageBase
         _overlayEffect.SelectedIndex = 0;
         right.Children.Add(_overlayEffect);
         right.Children.Add(Row(Ui.MakeButton("Ajouter la superposition", (_, _) => AddOverlay())));
-        var rightCard = Card(Scroll(right), "Propriétés", new Thickness(0, 0, 14, 0));
+        var rightCard = Card(right, "Propriétés");
         Grid.SetColumn(rightCard, 2);
-        body.Children.Add(rightCard);
-        root.Children.Add(body);
+        bottom.Children.Add(rightCard);
+        body.Children.Add(bottom);
+        root.Children.Add(scroll);
         Content = root;
 
         // ---- Événements
