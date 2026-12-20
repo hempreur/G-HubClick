@@ -51,25 +51,6 @@ jobs:
           Get-Content "$out/rapport.txt"
           exit $p.ExitCode
 
-      - name: Publier les captures d'écran
-        if: always() && github.event_name == 'push'
-        shell: pwsh
-        run: |
-          if (-not (Test-Path captures)) { exit 0 }
-          $tmp = Join-Path $env:RUNNER_TEMP 'captures-repo'
-          git clone --depth 1 --no-checkout "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" $tmp
-          Push-Location $tmp
-          git checkout --orphan ci-captures
-          git rm -rf --cached . 2>$null | Out-Null
-          Remove-Item * -Recurse -Force -Exclude .git -ErrorAction SilentlyContinue
-          Copy-Item "$env:GITHUB_WORKSPACE/captures/*.png", "$env:GITHUB_WORKSPACE/captures/*.txt" . -ErrorAction SilentlyContinue
-          git config user.name "ci"
-          git config user.email "ci@users.noreply.github.com"
-          git add -A
-          git commit -m "Captures ${{ github.sha }}"
-          git push -f origin ci-captures
-          Pop-Location
-
       - name: Publier l'exécutable Windows 11 x64
         run: dotnet publish src/RgbFusion.App/RgbFusion.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=${{ steps.version.outputs.value }} -o publish/app
 
@@ -92,22 +73,7 @@ jobs:
           & $iscc "/DAppVersion=${{ steps.version.outputs.value }}" installer/RGBFusionStudio.iss
           exit $LASTEXITCODE
 
-      - name: Envoyer les journaux en cas d'échec
-        if: failure() && github.event_name == 'push'
-        shell: pwsh
-        run: |
-          git config user.name "ci"
-          git config user.email "ci@users.noreply.github.com"
-          git checkout --orphan ci-logs
-          git rm -rf --cached . | Out-Null
-          New-Item -ItemType Directory -Force ci | Out-Null
-          if (Test-Path build.log) { Copy-Item build.log ci/ }
-          if (Test-Path tests.log) { Copy-Item tests.log ci/ }
-          git add -f ci
-          git commit -m "Journaux CI ${{ github.sha }}"
-          git push -f origin ci-logs
-
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: RGBFusionStudio-${{ steps.version.outputs.value }}-win-x64
           path: |
@@ -128,3 +94,18 @@ jobs:
             "publish/RGBFusionStudio-$v-portable-win-x64.zip" `
             "publish/RGBFusionStudio-Setup-$v-win-x64.exe" `
             --title "RGB Fusion Studio $v" --notes-file docs/NOTES_DE_VERSION.md
+
+      - name: Publier journaux et captures d'écran (branche ci-results)
+        if: always() && github.event_name == 'push'
+        shell: pwsh
+        run: |
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan ci-results
+          git rm -rf --cached . 2>&1 | Out-Null
+          New-Item -ItemType Directory -Force ci | Out-Null
+          foreach ($f in 'build.log', 'tests.log') { if (Test-Path $f) { Copy-Item $f ci/ } }
+          if (Test-Path captures) { Copy-Item captures/*.png, captures/*.txt ci/ -ErrorAction SilentlyContinue }
+          git add -f ci
+          git commit -m "Résultats CI ${{ github.sha }}"
+          git push -f origin ci-results

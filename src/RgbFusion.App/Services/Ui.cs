@@ -130,7 +130,7 @@ public static class ThemeManager
     public static void Apply(AppTheme theme)
     {
         var dicts = Application.Current.Resources.MergedDictionaries;
-        var uri = new Uri(theme == AppTheme.Clair ? "Themes/Light.xaml" : "Themes/Dark.xaml", UriKind.Relative);
+        var uri = new Uri($"pack://application:,,,/RGBFusionStudio;component/Themes/{(theme == AppTheme.Clair ? "Light" : "Dark")}.xaml", UriKind.Absolute);
         var existing = dicts.FirstOrDefault(d => d.Source != null && (d.Source.OriginalString.EndsWith("Dark.xaml") || d.Source.OriginalString.EndsWith("Light.xaml")));
         var replacement = new ResourceDictionary { Source = uri };
         if (existing != null) dicts[dicts.IndexOf(existing)] = replacement;
