@@ -28,7 +28,7 @@ public sealed class AnimatorPage : PageBase
 
     private readonly ListBox _list = new() { MinHeight = 160, MaxHeight = 320 };
     private readonly TimelineControl _timeline = new();
-    private readonly KeyboardView _keyboard = new() { MaxHeight = 300 };
+    private readonly KeyboardView _keyboard = new() { MaxHeight = 280 };
     private readonly TextBlock _time = new() { FontSize = 15, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 16, 8), MinWidth = 130 };
     private readonly Button _playButton;
     private readonly Button _undo;
@@ -81,10 +81,11 @@ public sealed class AnimatorPage : PageBase
             Ui.MakeButton("Utiliser dans le profil actif", (_, _) => UseInProfile(), "AccentButton")));
         body.Children.Add(Card(top, "Timeline"));
 
+        body.Children.Add(Card(_keyboard, "Aperçu"));
+
         var bottom = new Grid();
-        bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(250) });
-        bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(330) });
+        bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 240 });
+        bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.4, GridUnitType.Star), MinWidth = 320 });
 
         // ---- Liste des animations
         var left = new StackPanel();
@@ -99,11 +100,6 @@ public sealed class AnimatorPage : PageBase
         var leftCard = Card(left, "Mes animations");
         Grid.SetColumn(leftCard, 0);
         bottom.Children.Add(leftCard);
-
-        // ---- Aperçu
-        var kbCard = Card(_keyboard, "Aperçu");
-        Grid.SetColumn(kbCard, 1);
-        bottom.Children.Add(kbCard);
 
         // ---- Propriétés
         var right = new StackPanel();
@@ -134,7 +130,7 @@ public sealed class AnimatorPage : PageBase
         right.Children.Add(_overlayEffect);
         right.Children.Add(Row(Ui.MakeButton("Ajouter la superposition", (_, _) => AddOverlay())));
         var rightCard = Card(right, "Propriétés");
-        Grid.SetColumn(rightCard, 2);
+        Grid.SetColumn(rightCard, 1);
         bottom.Children.Add(rightCard);
         body.Children.Add(bottom);
         root.Children.Add(scroll);

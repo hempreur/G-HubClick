@@ -10,6 +10,8 @@
     <ApplicationIcon>Assets\rgbfusion.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <PlatformTarget>x64</PlatformTarget>
+    <!-- La prise en charge DPI par moniteur de WPF se déclare dans app.manifest (WFAC010 concerne Windows Forms). -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
     <NeutralLanguage>fr-FR</NeutralLanguage>
