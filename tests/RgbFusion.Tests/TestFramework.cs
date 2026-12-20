@@ -67,6 +67,13 @@ public static class Program
             return 0;
         }
 
+        if (args.Length == 1 && args[0] == "--zones")
+        {
+            for (int z = 1; z <= RgbFusion.Core.Layout.G213Layout.ZoneCount; z++)
+                Console.WriteLine($"Zone {z} : " + string.Join(" ", RgbFusion.Core.Layout.G213Layout.KeysInZone(z).Select(k => k.Label)));
+            return 0;
+        }
+
         string? filter = args.Length > 0 ? args[0] : null;
         var tests = typeof(Program).Assembly.GetTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static))

@@ -56,7 +56,7 @@ public sealed class ColorPicker : UserControl
 
         // Barre de teinte
         var hueBrush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
-        for (int i = 0; i <= 6; i++) hueBrush.GradientStops.Add(new GradientStop(RgbColor.FromHsv(i * 60, 1, 1).ToMedia(), i / 6.0));
+        for (int i = 0; i <= 6; i++) hueBrush.GradientStops.Add(new System.Windows.Media.GradientStop(RgbColor.FromHsv(i * 60, 1, 1).ToMedia(), i / 6.0));
         var hueRect = new Border { Background = hueBrush, CornerRadius = new CornerRadius(8), Width = 220, Height = 16 };
         var hueHost = new Grid { Width = 220, Height = 20, Margin = new Thickness(0, 10, 0, 10), HorizontalAlignment = HorizontalAlignment.Left, Cursor = Cursors.Hand };
         hueHost.Children.Add(hueRect);

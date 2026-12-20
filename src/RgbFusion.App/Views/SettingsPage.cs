@@ -145,7 +145,7 @@ public sealed class SettingsPage : PageBase
             {
                 e.Handled = true;
                 var g = Ui.GestureFromKeyEvent(e);
-                if (g is null || !Ui.TryGetHotkey(g, out _, out _)) return;
+                if (g is null || !Ui.TryGetHotkey(g, out uint _mods, out uint _vk)) return;
                 b.Gesture = g;
                 box.Text = g;
                 Save();
