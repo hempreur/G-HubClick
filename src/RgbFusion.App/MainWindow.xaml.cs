@@ -1,0 +1,309 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using RgbFusion.App.Services;
+using RgbFusion.App.Views;
+using RgbFusion.Core.Profiles;
+using RgbFusion.Devices;
+using WinForms = System.Windows.Forms;
+
+namespace RgbFusion.App;
+
+public partial class MainWindow : Window
+{
+    private const int WM_HOTKEY = 0x0312;
+
+    private readonly AppServices _s = AppServices.Instance;
+    private readonly Dictionary<string, PageBase> _pages = new();
+    private readonly DispatcherTimer _frameTimer;
+    private readonly WinForms.NotifyIcon _tray;
+    private readonly List<int> _registeredHotkeys = new();
+    private PageBase? _current;
+    private HwndSource? _hwnd;
+    private bool _exiting;
+    private bool _closed;
+    private bool _trayHintShown;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        _frameTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
+        _frameTimer.Tick += (_, _) =>
+        {
+            if (WindowState != WindowState.Minimized && IsVisible) _current?.OnFrame();
+        };
+
+        _tray = CreateTray();
+
+        StateChanged += (_, _) =>
+        {
+            RootGrid.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
+            MaxButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+        };
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible) { _frameTimer.Start(); _current?.OnShown(); }
+            else { _frameTimer.Stop(); _current?.OnHidden(); }
+        };
+
+        _s.DeviceStatusChanged += UpdateStatus;
+        _s.ActiveProfileChanged += UpdateStatus;
+        _s.SettingsChanged += RegisterHotkeys;
+
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
+        SystemEvents.SessionSwitch += OnSessionSwitch;
+
+        SourceInitialized += (_, _) =>
+        {
+            _hwnd = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+            _hwnd?.AddHook(WndProc);
+            RegisterHotkeys();
+        };
+
+        NavDashboard.IsChecked = true;
+        UpdateStatus();
+    }
+
+    /// <summary>Crée la fenêtre sans l'afficher (démarrage réduit dans la zone de notification).</summary>
+    public void InitializeHidden()
+    {
+        // Crée le handle (déclenche SourceInitialized : crochet de messages et raccourcis globaux) sans afficher la fenêtre.
+        new WindowInteropHelper(this).EnsureHandle();
+    }
+
+    public void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        Topmost = true;
+        Topmost = false;
+        Focus();
+    }
+
+    // ------------------------------------------------------------ navigation
+
+    private void OnNav(object sender, RoutedEventArgs e)
+    {
+        if (sender is not RadioButton rb) return;
+        Navigate(rb.Name);
+    }
+
+    private void Navigate(string key)
+    {
+        if (!_pages.TryGetValue(key, out var page))
+        {
+            page = key switch
+            {
+                nameof(NavDashboard) => new DashboardPage(),
+                nameof(NavCustomize) => new CustomizePage(),
+                nameof(NavLibrary) => new LibraryPage(),
+                nameof(NavAnimator) => new AnimatorPage(),
+                nameof(NavMusic) => new MusicPage(),
+                nameof(NavScreen) => new ScreenPage(),
+                nameof(NavProfiles) => new ProfilesPage(),
+                nameof(NavSettings) => new SettingsPage(),
+                _ => new DiagnosticsPage(),
+            };
+            _pages[key] = page;
+        }
+        if (ReferenceEquals(page, _current)) return;
+        _current?.OnHidden();
+        _current = page;
+        PageHost.Content = page;
+        // OnShown après l'insertion dans l'arbre visuel, pour que IsVisible soit vrai.
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (ReferenceEquals(_current, page) && IsVisible) page.OnShown();
+        });
+    }
+
+    private void UpdateStatus()
+    {
+        bool real = _s.Devices.Mode == DeviceMode.Reel;
+        StatusMode.Text = real ? "G213 connecté — contrôle réel" : "Mode simulation";
+        StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, real ? "SuccessBrush" : "WarningBrush");
+        StatusProfile.Text = _s.ActiveProfile is { } p ? "Profil : " + p.Name : "Aucun profil";
+        _tray.Text = Truncate($"RGB Fusion Studio — {(real ? "G213 connecté" : "simulation")} — {_s.ActiveProfile?.Name ?? "aucun profil"}", 63);
+    }
+
+    private static string Truncate(string s, int max) => s.Length <= max ? s : s[..(max - 1)] + "…";
+
+    // ------------------------------------------------------------ barre de titre
+
+    private void OnMinimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void OnMaximize(object sender, RoutedEventArgs e)
+        => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void OnClose(object sender, RoutedEventArgs e) => Close();
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!_exiting && _s.Settings.CloseToTray)
+        {
+            e.Cancel = true;
+            Hide();
+            if (!_trayHintShown)
+            {
+                _trayHintShown = true;
+                _tray.ShowBalloonTip(3000, "RGB Fusion Studio", "L'éclairage reste actif en arrière-plan. Clic droit sur l'icône pour quitter.", WinForms.ToolTipIcon.Info);
+            }
+            return;
+        }
+        base.OnClosing(e);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _closed = true;
+        base.OnClosed(e);
+        if (!_exiting) ExitApplication();
+    }
+
+    public void ExitApplication()
+    {
+        if (_exiting) return;
+        _exiting = true;
+        _current?.OnHidden();
+        UnregisterHotkeys();
+        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+        SystemEvents.SessionSwitch -= OnSessionSwitch;
+        _tray.Visible = false;
+        _tray.Dispose();
+        if (!_closed) Close();
+        Application.Current.Shutdown();
+    }
+
+    // ------------------------------------------------------------ zone de notification
+
+    private WinForms.NotifyIcon CreateTray()
+    {
+        var tray = new WinForms.NotifyIcon { Text = "RGB Fusion Studio", Visible = true };
+        using (var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("RgbFusion.App.Assets.rgbfusion.ico"))
+        {
+            if (stream != null) tray.Icon = new System.Drawing.Icon(stream);
+        }
+        var menu = new WinForms.ContextMenuStrip();
+        menu.Opening += (_, _) => BuildTrayMenu(menu);
+        BuildTrayMenu(menu);
+        tray.ContextMenuStrip = menu;
+        tray.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) ShowFromTray(); };
+        return tray;
+    }
+
+    private void BuildTrayMenu(WinForms.ContextMenuStrip menu)
+    {
+        menu.Items.Clear();
+        menu.Items.Add("Ouvrir RGB Fusion Studio", null, (_, _) => ShowFromTray());
+        var profiles = new WinForms.ToolStripMenuItem("Profils");
+        foreach (var p in _s.Profiles)
+        {
+            string id = p.Id;
+            var item = new WinForms.ToolStripMenuItem((p.IsFavorite ? "★ " : "") + p.Name, null, (_, _) => _s.ActivateProfile(id))
+            {
+                Checked = p.Id == _s.ActiveProfile?.Id,
+            };
+            profiles.DropDownItems.Add(item);
+        }
+        menu.Items.Add(profiles);
+        var lights = new WinForms.ToolStripMenuItem("Éclairage allumé", null, (_, _) => _s.SetLightsOn(!_s.Settings.LightsOn))
+        {
+            Checked = _s.Settings.LightsOn,
+        };
+        menu.Items.Add(lights);
+        menu.Items.Add(new WinForms.ToolStripSeparator());
+        menu.Items.Add("Quitter", null, (_, _) => ExitApplication());
+    }
+
+    // ------------------------------------------------------------ raccourcis globaux
+
+    private void RegisterHotkeys()
+    {
+        if (_hwnd is null) return;
+        UnregisterHotkeys();
+        int id = 0x5200;
+        foreach (var h in _s.Settings.Hotkeys)
+        {
+            id++;
+            if (!h.Enabled) continue;
+            if (!Ui.TryGetHotkey(h.Gesture, out uint mods, out uint vk))
+            {
+                _s.Log.Warning("Raccourcis", $"Raccourci invalide pour « {HotkeyBinding.ActionLabel(h.Action)} » : {h.Gesture}");
+                continue;
+            }
+            if (RegisterHotKey(_hwnd.Handle, id, mods, vk)) _registeredHotkeys.Add(id);
+            else _s.Log.Warning("Raccourcis", $"{h.Gesture} est déjà utilisé par une autre application ({HotkeyBinding.ActionLabel(h.Action)}).");
+        }
+    }
+
+    private void UnregisterHotkeys()
+    {
+        if (_hwnd is null) return;
+        foreach (var id in _registeredHotkeys) UnregisterHotKey(_hwnd.Handle, id);
+        _registeredHotkeys.Clear();
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_HOTKEY)
+        {
+            int index = wParam.ToInt32() - 0x5201;
+            if (index >= 0 && index < _s.Settings.Hotkeys.Count)
+            {
+                RunHotkey(_s.Settings.Hotkeys[index].Action);
+                handled = true;
+            }
+        }
+        return IntPtr.Zero;
+    }
+
+    private void RunHotkey(HotkeyAction action)
+    {
+        switch (action)
+        {
+            case HotkeyAction.ProfilSuivant: _s.ActivateRelative(1); break;
+            case HotkeyAction.ProfilPrecedent: _s.ActivateRelative(-1); break;
+            case HotkeyAction.BasculerEclairage: _s.SetLightsOn(!_s.Settings.LightsOn); break;
+            case HotkeyAction.LuminositePlus: _s.SetActiveBrightness((_s.ActiveProfile?.Lighting.Brightness ?? 1) + 0.1); break;
+            case HotkeyAction.LuminositeMoins: _s.SetActiveBrightness((_s.ActiveProfile?.Lighting.Brightness ?? 1) - 0.1); break;
+            case HotkeyAction.AfficherFenetre: ShowFromTray(); break;
+        }
+    }
+
+    // ------------------------------------------------------------ veille et session
+
+    private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (e.Mode == PowerModes.Suspend) _s.OnSuspend();
+            else if (e.Mode == PowerModes.Resume) _s.OnResume();
+            else if (e.Mode == PowerModes.StatusChange) _s.ApplySettings();
+        });
+    }
+
+    private void OnSessionSwitch(object sender, SessionSwitchEventArgs e)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (e.Reason == SessionSwitchReason.SessionLock) _s.OnSessionLock(true);
+            else if (e.Reason == SessionSwitchReason.SessionUnlock) _s.OnSessionLock(false);
+        });
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+}

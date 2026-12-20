@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "preset-feu",
+  "name": "Brasier",
+  "isFavorite": false,
+  "lighting": {
+    "layers": [
+      {
+        "id": "preset-flames-e538af65",
+        "name": "Flammes infernales",
+        "effectId": "flames",
+        "parameters": {
+          "degrade": "0:#200000;0.35:#B00000;0.65:#FF5A00;0.85:#FFB000;1:#FFF2B0",
+          "vitesse": "1",
+          "turbulence": "0.5",
+          "intensite": "1"
+        },
+        "blend": "Normal",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "brightness": 1,
+    "zoneEnabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "applications": [],
+  "createdUtc": "2026-12-20T22:47:26.7131438Z",
+  "modifiedUtc": "2026-12-20T22:47:26.7131438Z"
+}

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "preset-travail",
+  "name": "Travail sobre",
+  "isFavorite": false,
+  "lighting": {
+    "layers": [
+      {
+        "id": "preset-zones-906611de",
+        "name": "Blanc chaud",
+        "effectId": "zones",
+        "parameters": {
+          "zone1": "#FFB870",
+          "zone2": "#FFB870",
+          "zone3": "#FFB870",
+          "zone4": "#FFB870",
+          "zone5": "#FFB870"
+        },
+        "blend": "Normal",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "brightness": 1,
+    "zoneEnabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "applications": [],
+  "createdUtc": "2026-12-20T22:47:26.7131261Z",
+  "modifiedUtc": "2026-12-20T22:47:26.7131261Z"
+}

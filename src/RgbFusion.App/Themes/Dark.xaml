@@ -1,0 +1,29 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="BgColor">#07080C</Color>
+    <Color x:Key="AccentColor">#00E5FF</Color>
+    <Color x:Key="GlowColor">#00E5FF</Color>
+    <SolidColorBrush x:Key="BgBrush" Color="#07080C" />
+    <SolidColorBrush x:Key="SidebarBrush" Color="#0B0D14" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#10131C" />
+    <SolidColorBrush x:Key="Surface2Brush" Color="#171B27" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#1E2433" />
+    <SolidColorBrush x:Key="LineBrush" Color="#252B3B" />
+    <SolidColorBrush x:Key="TextBrush" Color="#E8ECF5" />
+    <SolidColorBrush x:Key="TextDimBrush" Color="#8A93A8" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#00E5FF" />
+    <SolidColorBrush x:Key="Accent2Brush" Color="#7C4DFF" />
+    <SolidColorBrush x:Key="Accent3Brush" Color="#2979FF" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#1A00E5FF" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#05060A" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF4D6D" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#00E676" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFB300" />
+    <SolidColorBrush x:Key="KeyCapBrush" Color="#0D1018" />
+    <SolidColorBrush x:Key="KeyboardBodyBrush" Color="#0A0C12" />
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Offset="0" Color="#00E5FF" />
+        <GradientStop Offset="0.5" Color="#2979FF" />
+        <GradientStop Offset="1" Color="#7C4DFF" />
+    </LinearGradientBrush>
+</ResourceDictionary>

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "preset-musique",
+  "name": "Soirée musique",
+  "isFavorite": false,
+  "lighting": {
+    "layers": [
+      {
+        "id": "preset-disco-115d3a56",
+        "name": "Disco musical",
+        "effectId": "disco",
+        "parameters": {
+          "sensibilite": "1.5",
+          "saturation": "1",
+          "flash": "false"
+        },
+        "blend": "Normal",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "brightness": 1,
+    "zoneEnabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "applications": [],
+  "createdUtc": "2026-12-20T22:47:26.7131298Z",
+  "modifiedUtc": "2026-12-20T22:47:26.7131298Z"
+}

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "preset-spectre",
+  "name": "Spectre audio",
+  "isFavorite": false,
+  "lighting": {
+    "layers": [
+      {
+        "id": "preset-audio_spectrum-53e41833",
+        "name": "Spectre audio sur cinq zones",
+        "effectId": "audio_spectrum",
+        "parameters": {
+          "degrade": "0:#FF0033;0.25:#FF8800;0.5:#FFEE00;0.75:#00FF88;1:#00AAFF",
+          "sensibilite": "2",
+          "lissage": "0.35",
+          "fmin": "40",
+          "fmax": "12000",
+          "selonniveau": "false"
+        },
+        "blend": "Normal",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "brightness": 1,
+    "zoneEnabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "applications": [],
+  "createdUtc": "2026-12-20T22:47:26.7131333Z",
+  "modifiedUtc": "2026-12-20T22:47:26.7131333Z"
+}

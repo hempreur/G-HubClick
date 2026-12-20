@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "preset-gaming",
+  "name": "Gaming cyberpunk",
+  "isFavorite": false,
+  "lighting": {
+    "layers": [
+      {
+        "id": "preset-cyberpunk-16ee569c",
+        "name": "Mode cyberpunk",
+        "effectId": "cyberpunk",
+        "parameters": {
+          "magenta": "#FF00A0",
+          "cyan": "#00F0FF",
+          "jaune": "#FCEE0A",
+          "vitesse": "1",
+          "parasites": "0.3"
+        },
+        "blend": "Normal",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "preset-keyreactive-be7ac0b4",
+        "name": "Frappes lumineuses",
+        "effectId": "keyreactive",
+        "parameters": {
+          "fond": "#000000",
+          "couleur": "#FFFFFF",
+          "duree": "0.35",
+          "aleatoire": "false"
+        },
+        "blend": "Ecran",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "brightness": 1,
+    "zoneEnabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "applications": [],
+  "createdUtc": "2026-12-20T22:47:26.7131117Z",
+  "modifiedUtc": "2026-12-20T22:47:26.7131117Z"
+}

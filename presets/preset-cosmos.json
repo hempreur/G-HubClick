@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "preset-cosmos",
+  "name": "Cosmos",
+  "isFavorite": false,
+  "lighting": {
+    "layers": [
+      {
+        "id": "preset-nebula-566e3e75",
+        "name": "Nébuleuse cosmique",
+        "effectId": "nebula",
+        "parameters": {
+          "degrade": "0:#05002E;0.35:#3A0CA3;0.6:#7209B7;0.8:#F72585;1:#4CC9F0",
+          "vitesse": "1",
+          "intensite": "1"
+        },
+        "blend": "Normal",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "preset-meteors-bafa47cf",
+        "name": "Météores",
+        "effectId": "meteors",
+        "parameters": {
+          "fond": "#000000",
+          "tete": "#FFFFFF",
+          "trainee": "#00B4FF",
+          "frequence": "1",
+          "vitesse": "1",
+          "longueur": "0.35",
+          "direction": "ltr"
+        },
+        "blend": "Ecran",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "brightness": 1,
+    "zoneEnabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "applications": [],
+  "createdUtc": "2026-12-20T22:47:26.7131489Z",
+  "modifiedUtc": "2026-12-20T22:47:26.713149Z"
+}

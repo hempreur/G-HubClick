@@ -1,0 +1,101 @@
+name: Compilation Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Compiler, tester et empaqueter (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $v = '1.0.0'
+          if ('${{ github.ref }}' -like 'refs/tags/v*') { $v = '${{ github.ref_name }}'.TrimStart('v') }
+          "value=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Compiler la solution
+        shell: pwsh
+        run: |
+          dotnet build RgbFusionStudio.sln -c Release -p:Version=${{ steps.version.outputs.value }} 2>&1 | Tee-Object -FilePath build.log
+          exit $LASTEXITCODE
+
+      - name: Tests automatisés du moteur d'animations
+        shell: pwsh
+        run: |
+          dotnet run --project tests/RgbFusion.Tests -c Release --no-build 2>&1 | Tee-Object -FilePath tests.log
+          exit $LASTEXITCODE
+
+      - name: Publier l'exécutable Windows 11 x64
+        run: dotnet publish src/RgbFusion.App/RgbFusion.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=${{ steps.version.outputs.value }} -o publish/app
+
+      - name: Créer la version portable
+        shell: pwsh
+        run: |
+          $dir = 'publish/RGBFusionStudio-portable'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item publish/app/RGBFusionStudio.exe $dir
+          Set-Content -Path "$dir/portable.txt" -Encoding UTF8 -Value "Ce fichier active le mode portable : les données sont enregistrées dans le dossier « Donnees » à côté de l'exécutable."
+          Copy-Item docs/GUIDE_INSTALLATION.md, docs/MANUEL_UTILISATEUR.md, LICENSE $dir
+          Copy-Item presets "$dir/Profils predefinis" -Recurse
+          Compress-Archive -Path "$dir/*" -DestinationPath "publish/RGBFusionStudio-${{ steps.version.outputs.value }}-portable-win-x64.zip" -Force
+
+      - name: Créer l'installateur (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=${{ steps.version.outputs.value }}" installer/RGBFusionStudio.iss
+          exit $LASTEXITCODE
+
+      - name: Envoyer les journaux en cas d'échec
+        if: failure() && github.event_name == 'push'
+        shell: pwsh
+        run: |
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan ci-logs
+          git rm -rf --cached . | Out-Null
+          New-Item -ItemType Directory -Force ci | Out-Null
+          if (Test-Path build.log) { Copy-Item build.log ci/ }
+          if (Test-Path tests.log) { Copy-Item tests.log ci/ }
+          git add -f ci
+          git commit -m "Journaux CI ${{ github.sha }}"
+          git push -f origin ci-logs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RGBFusionStudio-${{ steps.version.outputs.value }}-win-x64
+          path: |
+            publish/app/RGBFusionStudio.exe
+            publish/*.zip
+            publish/*Setup*.exe
+
+      - name: Publier la release GitHub
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = '${{ steps.version.outputs.value }}'
+          Copy-Item publish/app/RGBFusionStudio.exe "publish/RGBFusionStudio-$v-win-x64.exe"
+          gh release create '${{ github.ref_name }}' `
+            "publish/RGBFusionStudio-$v-win-x64.exe" `
+            "publish/RGBFusionStudio-$v-portable-win-x64.zip" `
+            "publish/RGBFusionStudio-Setup-$v-win-x64.exe" `
+            --title "RGB Fusion Studio $v" --notes-file docs/NOTES_DE_VERSION.md

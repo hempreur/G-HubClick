@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "preset-surprise",
+  "name": "Surprise intelligente",
+  "isFavorite": false,
+  "lighting": {
+    "layers": [
+      {
+        "id": "preset-smartrandom-34031fac",
+        "name": "Animation aléatoire intelligente",
+        "effectId": "smartrandom",
+        "parameters": {
+          "intervalle": "20",
+          "transition": "2",
+          "style": "tous"
+        },
+        "blend": "Normal",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "brightness": 1,
+    "zoneEnabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "applications": [],
+  "createdUtc": "2026-12-20T22:47:26.7131586Z",
+  "modifiedUtc": "2026-12-20T22:47:26.7131586Z"
+}

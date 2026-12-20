@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "preset-cinema",
+  "name": "Cinéma ambiant",
+  "isFavorite": false,
+  "lighting": {
+    "layers": [
+      {
+        "id": "preset-screensync-3b2c90d1",
+        "name": "Écran (cinéma)",
+        "effectId": "screensync",
+        "parameters": {
+          "mode": "cinema",
+          "moniteur": "1",
+          "frequence": "20",
+          "saturation": "1.2",
+          "lissage": "0.4",
+          "luminosite": "1"
+        },
+        "blend": "Normal",
+        "opacity": 1,
+        "enabled": true,
+        "zones": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "brightness": 1,
+    "zoneEnabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "applications": [],
+  "createdUtc": "2026-12-20T22:47:26.7131402Z",
+  "modifiedUtc": "2026-12-20T22:47:26.7131403Z"
+}
