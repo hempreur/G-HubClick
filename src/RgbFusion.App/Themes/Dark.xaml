@@ -5,6 +5,8 @@
     <Color x:Key="GlowColor">#00E5FF</Color>
     <SolidColorBrush x:Key="BgBrush" Color="#07080C" />
     <SolidColorBrush x:Key="SidebarBrush" Color="#0B0D14" />
+    <SolidColorBrush x:Key="MicaTintBrush" Color="#B807080C" />
+    <SolidColorBrush x:Key="SidebarMicaBrush" Color="#700B0D14" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#10131C" />
     <SolidColorBrush x:Key="Surface2Brush" Color="#171B27" />
     <SolidColorBrush x:Key="HoverBrush" Color="#1E2433" />

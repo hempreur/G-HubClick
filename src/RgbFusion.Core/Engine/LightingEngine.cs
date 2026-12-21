@@ -212,6 +212,9 @@ public sealed class LightingEngine : IDisposable
 
     public IAnimationLookup Animations { get; set; } = EmptyAnimationLookup.Instance;
 
+    /// <summary>Calibrage appliqué uniquement aux couleurs envoyées au clavier physique.</summary>
+    public ColorLut Calibration { get; set; } = ColorLut.Identity;
+
     public double MeasuredFps { get; private set; }
 
     public IFrameSource ActiveSource => _activeSource;
@@ -262,7 +265,8 @@ public sealed class LightingEngine : IDisposable
 
             var deviceFrame = preview != null && _previewOnDevice ? _preview : _active;
             double factor = LightsOn ? Math.Clamp(PowerBrightness, 0, 1) : 0;
-            for (int i = 0; i < _output.Length; i++) _output[i] = deviceFrame[i].Scale(factor);
+            var lut = Calibration;
+            for (int i = 0; i < _output.Length; i++) _output[i] = lut.Apply(deviceFrame[i].Scale(factor));
             _dispatcher.Submit(_output, now);
 
             activeCopy = (RgbColor[])_active.Clone();

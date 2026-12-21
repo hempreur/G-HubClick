@@ -48,7 +48,7 @@ Les modifications sont d'abord visibles **en aperçu sur le clavier virtuel**. A
 
 ## Bibliothèque d'effets
 
-39 effets, filtrables par catégorie et par recherche. Les 30 effets demandés sont tous présents :
+39 effets, filtrables par catégorie et par recherche. Chaque effet de la liste affiche un mini-aperçu animé de ses cinq zones (les effets musicaux, écran et frappe y sont animés avec des entrées simulées). Les 30 effets demandés sont tous présents :
 
 Arc-en-ciel dynamique · Vague multicolore · Respiration lumineuse · Tempête électrique · Éclairs aléatoires · Flammes infernales · Lave volcanique · Océan profond · Aurore boréale · Galaxie · Nébuleuse cosmique · Supernova · Pluie de météores · Pulsation cardiaque · Onde de choc · Mode cyberpunk · Néon futuriste · Glitch numérique · Scanner lumineux · Comète lumineuse · Feu et glace · Cascade lumineuse · Lumière réactive à la frappe · Onde lumineuse déclenchée par la frappe · Éclairage réactif à la vitesse de frappe · Disco musical · Visualiseur de basses · Synchronisation avec les couleurs de l'écran · Indicateur de température du processeur · Animation aléatoire intelligente.
 
@@ -100,7 +100,8 @@ Réglages : moniteur, fréquence d'analyse (2 à 60 Hz), correction de saturatio
 
 ## Paramètres
 
-- Mode sombre ou clair.
+- Mode sombre ou clair ; fond translucide **Mica** et coins arrondis sous Windows 11 (désactivable).
+- **Calibrage des couleurs du clavier** : gamma et gains rouge/vert/bleu, appliqués uniquement à ce qui est envoyé au clavier. Choisissez une mire (niveaux de gris, blanc, dégradé, couleurs primaires) affichée sur le clavier, puis ajustez à l'œil : les niveaux de gris doivent paraître régulièrement espacés, le blanc neutre. « Point de départ G213 » propose gamma 1,8, vert 85 %, bleu 70 % ; « Neutre » désactive toute correction.
 - Démarrage avec Windows, démarrage réduit, fermeture vers la zone de notification.
 - Images par seconde.
 - Économie d'énergie : sur batterie et/ou avec l'économiseur de batterie Windows (luminosité et cadence réduites).
@@ -125,15 +126,6 @@ L'icône permet d'ouvrir la fenêtre, de changer de profil, d'allumer/éteindre 
 ## Diagnostics
 
 Voir le *Guide d'installation*, section « En cas de problème ». Les effets matériels (respiration, cycle) envoient au clavier ses animations intégrées, qui continuent sans le logiciel ; « Reprendre le contrôle logiciel » revient à l'éclairage du profil.
-
-### Expérimental — adressage touche par touche
-
-Le G213 est documenté avec cinq zones. La carte « Expérimental » de la section Diagnostics vérifie sur votre propre clavier s'il accepte davantage :
-
-1. **Sonder des zones cachées** : le clavier s'éteint, puis les index de zone 6 à 31 sont envoyés un par un en blanc (1,6 s chacun). Si une partie du clavier s'allume, cliquez « Je vois une lumière » ; le résultat est affiché et journalisé.
-2. **Essai touche par touche** : si le clavier expose l'interface HID de 64 octets utilisée par les G410/G810, la rangée A Z E R T Y U I O P ^ $ est envoyée en damier rouge/bleu. Sinon, le logiciel l'indique : l'éclairage par touche est alors matériellement impossible.
-
-Ces essais n'envoient que des commandes de couleur (aucune écriture du firmware). « Reprendre le contrôle logiciel » rétablit votre profil.
 
 ## Confidentialité et sécurité
 

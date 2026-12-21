@@ -27,6 +27,11 @@ public sealed class LibraryPage : PageBase
     private string _category = "Tous";
     private EffectDescriptor? _current;
     private Dictionary<string, string> _values = new();
+    private readonly Dictionary<string, EffectThumbnail> _thumbnails = new();
+    private readonly List<EffectThumbnail> _visibleThumbnails = new();
+    private readonly SyntheticInputs _synthetic = new();
+    private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+    private int _frame;
 
     public LibraryPage()
     {
@@ -104,14 +109,27 @@ public sealed class LibraryPage : PageBase
     {
         string q = _search.Text.Trim();
         _list.Items.Clear();
+        _visibleThumbnails.Clear();
         foreach (var d in EffectLibrary.All)
         {
             if (_category != "Tous" && d.Category != _category) continue;
             if (q.Length > 0 && !d.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) && !d.Description.Contains(q, StringComparison.CurrentCultureIgnoreCase)) continue;
+            if (!_thumbnails.TryGetValue(d.Id, out var thumb))
+            {
+                thumb = new EffectThumbnail(d);
+                _thumbnails[d.Id] = thumb;
+            }
+            if (thumb.Parent is Panel oldParent) oldParent.Children.Remove(thumb);
+            _visibleThumbnails.Add(thumb);
+            var row = new DockPanel();
+            DockPanel.SetDock(thumb, Dock.Right);
+            thumb.Margin = new Thickness(8, 0, 0, 0);
+            row.Children.Add(thumb);
             var p = new StackPanel();
-            p.Children.Add(new TextBlock { Text = d.Name, FontWeight = FontWeights.SemiBold });
+            p.Children.Add(new TextBlock { Text = d.Name, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             p.Children.Add(Ui.Caption(d.Category, "Dim"));
-            _list.Items.Add(new ListBoxItem { Content = p, Tag = d.Id });
+            row.Children.Add(p);
+            _list.Items.Add(new ListBoxItem { Content = row, Tag = d.Id });
         }
         if (_list.Items.Count > 0 && _list.SelectedIndex < 0) _list.SelectedIndex = 0;
     }
@@ -180,5 +198,10 @@ public sealed class LibraryPage : PageBase
     public override void OnFrame()
     {
         if (S.LatestPreview is { } p) _keyboard.SetColors(p);
+        // Mini-aperçus à 15 images/s pour limiter la consommation.
+        if (++_frame % 2 != 0) return;
+        double now = _clock.Elapsed.TotalSeconds;
+        _synthetic.Update(now);
+        foreach (var t in _visibleThumbnails) t.Step(now, _synthetic);
     }
 }

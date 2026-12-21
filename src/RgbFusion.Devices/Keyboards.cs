@@ -97,17 +97,6 @@ public sealed class G213Keyboard : IRgbDevice
     /// <summary>Lance l'effet matériel « cycle de couleurs » intégré au clavier.</summary>
     public void StartHardwareCycle(int periodMs) => Send(G213Protocol.ColorCycle(periodMs));
 
-    /// <summary>
-    /// Expérimental : envoie une trame brute de 20 octets sur l'interface d'éclairage (sondage de zones).
-    /// Ne contourne aucune sécurité : seules des commandes de couleur sont construites par G213Protocol.
-    /// </summary>
-    public void SendExperimental(byte[] report)
-    {
-        if (report.Length != G213Protocol.ReportLength || report[0] != G213Protocol.LongReportId || report[1] != 0xFF || report[2] != 0x0C)
-            throw new ArgumentException("Seules les commandes d'éclairage (11 FF 0C …) sont autorisées.", nameof(report));
-        Send(report);
-    }
-
     public void Dispose()
     {
         _connected = false;

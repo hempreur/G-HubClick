@@ -126,6 +126,9 @@ public sealed class AppSettings
     public bool LightsOn { get; set; } = true;
     public List<ColorPalette> Palettes { get; set; } = ColorPalette.CreateDefaults();
     public List<string> RecentColors { get; set; } = new();
+    public ColorCalibration Calibration { get; set; } = new();
+    /// <summary>Fond translucide « Mica » de Windows 11.</summary>
+    public bool Mica { get; set; } = true;
 
     public static List<HotkeyBinding> DefaultHotkeys() => new()
     {
@@ -145,6 +148,8 @@ public sealed class AppSettings
         Schedule ??= new List<ScheduleEntry>();
         Palettes ??= ColorPalette.CreateDefaults();
         RecentColors ??= new List<string>();
+        Calibration ??= new ColorCalibration();
+        Calibration.Normalize();
         Hotkeys ??= DefaultHotkeys();
         foreach (HotkeyAction a in Enum.GetValues<HotkeyAction>())
             if (Hotkeys.All(h => h.Action != a))

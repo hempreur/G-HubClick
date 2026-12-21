@@ -4,13 +4,43 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using RgbFusion.App.Services;
+using RgbFusion.Core.Color;
 using RgbFusion.Core.Profiles;
 using RgbFusion.Platform;
 
 namespace RgbFusion.App.Views;
 
+/// <summary>Mires affichées sur le clavier physique pendant le calibrage.</summary>
+internal sealed class CalibrationPatternSource : RgbFusion.Core.Engine.IFrameSource
+{
+    public string Pattern { get; set; } = "gris";
+
+    public RgbFusion.Core.Effects.EffectInputs Inputs(RgbFusion.Core.Effects.IAnimationLookup animations) => RgbFusion.Core.Effects.EffectInputs.None;
+
+    public void Render(RgbFusion.Core.Effects.EffectContext context, double now, Span<RgbFusion.Core.Color.RgbColor> output)
+    {
+        for (int i = 0; i < output.Length; i++)
+        {
+            output[i] = Pattern switch
+            {
+                "blanc" => RgbFusion.Core.Color.RgbColor.White,
+                // Niveaux de gris : 10 %, 25 %, 50 %, 75 %, 100 % de gauche à droite.
+                "gris" => RgbFusion.Core.Color.RgbColor.White.Scale(new[] { 0.10, 0.25, 0.5, 0.75, 1.0 }[i]),
+                "primaires" => new[]
+                {
+                    new RgbFusion.Core.Color.RgbColor(255, 0, 0), new RgbFusion.Core.Color.RgbColor(0, 255, 0), new RgbFusion.Core.Color.RgbColor(0, 0, 255),
+                    new RgbFusion.Core.Color.RgbColor(255, 255, 0), new RgbFusion.Core.Color.RgbColor(255, 128, 0),
+                }[i],
+                // Dégradé bleu → violet → rouge : vérifie que les tons intermédiaires ne sont pas délavés.
+                _ => RgbFusion.Core.Color.Gradient.FromColors(new RgbFusion.Core.Color.RgbColor(0, 0, 255), new RgbFusion.Core.Color.RgbColor(255, 0, 0)).Evaluate(i / 4.0),
+            };
+        }
+    }
+}
+
 public sealed class SettingsPage : PageBase
 {
+    private readonly CalibrationPatternSource _pattern = new();
     private readonly StackPanel _hotkeys = new();
     private readonly StackPanel _root = new() { Margin = new Thickness(28, 24, 14, 24) };
 
@@ -20,6 +50,64 @@ public sealed class SettingsPage : PageBase
     }
 
     public override void OnShown() => Build();
+
+    public override void OnHidden()
+    {
+        if (ReferenceEquals(S.Engine.PreviewSource, _pattern)) S.SetPreview(null, false);
+    }
+
+    private UIElement BuildCalibration()
+    {
+        var c = S.Settings.Calibration;
+        var p = new StackPanel();
+        p.Children.Add(Ui.Caption(
+            "Les LED du G213 ne restituent pas les couleurs comme un écran : tons moyens trop clairs (dégradés délavés) et blanc souvent bleuté. " +
+            "Ces réglages corrigent uniquement ce qui est envoyé au clavier. Affichez une mire, puis ajustez en regardant le clavier.", "Dim"));
+        p.Children.Add(Ui.Switch("Appliquer le calibrage au clavier", c.Enabled, on => { c.Enabled = on; Save(); }));
+
+        p.Children.Add(Ui.Caption("Mire affichée sur le clavier"));
+        var mires = new WrapPanel();
+        foreach (var (key, label) in new[] { ("aucune", "Aucune"), ("gris", "Niveaux de gris"), ("blanc", "Blanc"), ("degrade", "Dégradé bleu → rouge"), ("primaires", "Couleurs primaires") })
+        {
+            var rb = new RadioButton { Content = label, GroupName = "mire", IsChecked = ReferenceEquals(S.Engine.PreviewSource, _pattern) ? _pattern.Pattern == key : key == "aucune" };
+            rb.SetResourceReference(StyleProperty, "ChipRadio");
+            string k = key;
+            rb.Checked += (_, _) =>
+            {
+                if (k == "aucune") { S.SetPreview(null, false); return; }
+                _pattern.Pattern = k;
+                S.SetPreview(_pattern, onDevice: true);
+            };
+            mires.Children.Add(rb);
+        }
+        p.Children.Add(mires);
+        p.Children.Add(Ui.Caption("Niveaux de gris : les cinq zones doivent paraître régulièrement espacées, de très sombre (zone 1) à pleine intensité (zone 5). Blanc : ajustez les gains jusqu'à obtenir un blanc neutre.", "Dim"));
+
+        Slider Add(string label, double min, double max, double value, string format, Action<double> set)
+        {
+            var text = Ui.Caption($"{label} : {value.ToString(format)}");
+            var s = new Slider { Minimum = min, Maximum = max, Value = value, Width = 280, HorizontalAlignment = HorizontalAlignment.Left };
+            s.ValueChanged += (_, e) => { text.Text = $"{label} : {e.NewValue.ToString(format)}"; set(e.NewValue); Save(); };
+            p.Children.Add(text);
+            p.Children.Add(s);
+            return s;
+        }
+        Add("Gamma (1 = aucune correction)", ColorCalibration.MinGamma, ColorCalibration.MaxGamma, c.Gamma, "0.00", v => c.Gamma = v);
+        Add("Gain rouge", ColorCalibration.MinGain, 1, c.RedGain, "0 %", v => c.RedGain = v);
+        Add("Gain vert", ColorCalibration.MinGain, 1, c.GreenGain, "0 %", v => c.GreenGain = v);
+        Add("Gain bleu", ColorCalibration.MinGain, 1, c.BlueGain, "0 %", v => c.BlueGain = v);
+        p.Children.Add(Row(
+            Ui.MakeButton("Point de départ G213", (_, _) => SetCalibration(ColorCalibration.G213Starting()), tooltip: "Gamma 1,8, vert 85 %, bleu 70 % — à affiner à l'œil"),
+            Ui.MakeButton("Neutre", (_, _) => SetCalibration(ColorCalibration.Neutral()))));
+        return p;
+    }
+
+    private void SetCalibration(ColorCalibration c)
+    {
+        S.Settings.Calibration = c;
+        Save();
+        Build();
+    }
 
     private void Save() => S.ApplySettings();
 
@@ -40,6 +128,8 @@ public sealed class SettingsPage : PageBase
         dark.Checked += (_, _) => { st.Theme = AppTheme.Sombre; ThemeManager.Apply(st.Theme); Save(); };
         light.Checked += (_, _) => { st.Theme = AppTheme.Clair; ThemeManager.Apply(st.Theme); Save(); };
         look.Children.Add(Row(dark, light));
+        look.Children.Add(Ui.Switch("Fond translucide Mica (Windows 11)", st.Mica, on => { st.Mica = on; Save(); }));
+        look.Children.Add(Ui.Caption("Le fond Mica laisse deviner le fond d'écran à travers la fenêtre. Sans effet sous Windows 10.", "Dim"));
         cards.Add(Card(look, "Apparence"));
 
         // Démarrage
@@ -119,6 +209,8 @@ public sealed class SettingsPage : PageBase
             })));
         cards.Add(Card(data, "Données locales"));
         _root.Children.Add(TwoColumns(cards.ToArray()));
+
+        _root.Children.Add(Card(BuildCalibration(), "Calibrage des couleurs du clavier"));
 
         // Raccourcis
         var hk = new StackPanel();

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using RgbFusion.Core.Color;
 
 namespace RgbFusion.Devices;
@@ -71,53 +70,6 @@ public static class G213Protocol
         b[11] = (byte)(periodMs >> 8);
         b[12] = (byte)periodMs;
         b[13] = Math.Min(brightness, (byte)100);
-        return b;
-    }
-
-    // ------------------------------------------------------------------ Expérimental
-    // Commandes utilisées uniquement par l'outil de diagnostic « adressage fin ». Elles écrivent des couleurs
-    // (jamais le firmware) et servent à vérifier si le clavier accepte un découpage plus fin que 5 zones.
-
-    /// <summary>Taille du rapport HID « très long » (0x12) utilisé par les claviers Logitech à éclairage par touche.</summary>
-    public const int PerKeyReportLength = 64;
-
-    /// <summary>Couleur fixe envoyée à un index de zone quelconque (au-delà de 5), pour sonder d'éventuelles zones cachées.</summary>
-    public static byte[] ProbeZone(byte zoneIndex, RgbColor color)
-    {
-        var b = Header(zoneIndex, 0x01);
-        b[6] = color.R;
-        b[7] = color.G;
-        b[8] = color.B;
-        b[9] = 0x02;
-        return b;
-    }
-
-    /// <summary>
-    /// Trame « par touche » au format des G410/G810 (rapport 0x12) : jusqu'à 14 touches (code HID + R, G, B).
-    /// Le G213 n'est pas documenté comme compatible : la trame sert uniquement à le vérifier.
-    /// </summary>
-    public static byte[] PerKeyFrame(IReadOnlyList<(byte HidUsage, RgbColor Color)> keys)
-    {
-        if (keys.Count > 14) throw new ArgumentOutOfRangeException(nameof(keys), "14 touches maximum par trame.");
-        var b = new byte[PerKeyReportLength];
-        b[0] = 0x12; b[1] = 0xFF; b[2] = 0x0C; b[3] = 0x3A;
-        b[4] = 0x00; b[5] = 0x01; b[6] = 0x00; b[7] = 0x0E;
-        for (int i = 0; i < keys.Count; i++)
-        {
-            int o = 8 + i * 4;
-            b[o] = keys[i].HidUsage;
-            b[o + 1] = keys[i].Color.R;
-            b[o + 2] = keys[i].Color.G;
-            b[o + 3] = keys[i].Color.B;
-        }
-        return b;
-    }
-
-    /// <summary>Validation (« commit ») des trames par touche, au format G410/G810.</summary>
-    public static byte[] PerKeyCommit()
-    {
-        var b = new byte[ReportLength];
-        b[0] = LongReportId; b[1] = 0xFF; b[2] = 0x0C; b[3] = 0x5A;
         return b;
     }
 

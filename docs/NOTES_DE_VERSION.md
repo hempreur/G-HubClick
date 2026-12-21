@@ -1,3 +1,17 @@
+# RGB Fusion Studio 1.2.0
+
+## Nouveautés
+
+- **Calibrage des couleurs du clavier** (Paramètres) : gamma et balance des blancs par canal, avec mires affichées sur le clavier (niveaux de gris, blanc, dégradé, primaires). Corrige les dégradés délavés et le blanc bleuté des LED, sans changer l'aperçu à l'écran.
+- **Apparence Windows 11** : fond translucide Mica, coins arrondis, barre de titre assortie au thème.
+- **Bibliothèque** : mini-aperçu animé pour chaque effet.
+
+## Retiré
+
+- Les essais expérimentaux d'adressage touche par touche : vérifiés sur un G213 réel, ils confirment que le clavier n'accepte que ses 5 zones.
+
+---
+
 # RGB Fusion Studio 1.1.0
 
 ## Nouveautés

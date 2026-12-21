@@ -58,6 +58,7 @@ public partial class MainWindow : Window
         _s.DeviceStatusChanged += UpdateStatus;
         _s.ActiveProfileChanged += UpdateStatus;
         _s.SettingsChanged += RegisterHotkeys;
+        _s.SettingsChanged += ApplyBackdrop;
 
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
         SystemEvents.SessionSwitch += OnSessionSwitch;
@@ -67,6 +68,7 @@ public partial class MainWindow : Window
             _hwnd = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
             _hwnd?.AddHook(WndProc);
             RegisterHotkeys();
+            ApplyBackdrop();
         };
 
         NavDashboard.IsChecked = true;
@@ -89,6 +91,56 @@ public partial class MainWindow : Window
         Topmost = false;
         Focus();
     }
+
+    // ------------------------------------------------------------ apparence Windows 11
+
+    private static bool IsWindows11 => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
+
+    /// <summary>Barre de titre sombre/claire, coins arrondis et fond translucide Mica (Windows 11).</summary>
+    public void ApplyBackdrop()
+    {
+        if (_hwnd is null) return;
+        IntPtr h = _hwnd.Handle;
+        int dark = _s.Settings.Theme == AppTheme.Sombre ? 1 : 0;
+        DwmSetWindowAttribute(h, 20, ref dark, sizeof(int)); // DWMWA_USE_IMMERSIVE_DARK_MODE
+        if (!IsWindows11) return;
+
+        int round = 2; // DWMWCP_ROUND
+        DwmSetWindowAttribute(h, 33, ref round, sizeof(int)); // DWMWA_WINDOW_CORNER_PREFERENCE
+
+        bool mica = _s.Settings.Mica;
+        var margins = mica ? new MARGINS { Left = -1, Right = -1, Top = -1, Bottom = -1 } : new MARGINS();
+        DwmExtendFrameIntoClientArea(h, ref margins);
+        int backdrop = mica ? 2 : 1; // DWMSBT_MAINWINDOW (Mica) ou aucun
+        DwmSetWindowAttribute(h, 38, ref backdrop, sizeof(int)); // DWMWA_SYSTEMBACKDROP_TYPE
+
+        var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(this);
+        if (chrome != null) chrome.GlassFrameThickness = mica ? new Thickness(-1) : new Thickness(0);
+        if (_hwnd.CompositionTarget != null)
+            _hwnd.CompositionTarget.BackgroundColor = mica ? System.Windows.Media.Colors.Transparent : System.Windows.Media.Colors.Black;
+
+        if (mica)
+        {
+            Background = System.Windows.Media.Brushes.Transparent;
+            RootGrid.SetResourceReference(Panel.BackgroundProperty, "MicaTintBrush");
+            Sidebar.SetResourceReference(Border.BackgroundProperty, "SidebarMicaBrush");
+        }
+        else
+        {
+            SetResourceReference(BackgroundProperty, "BgBrush");
+            RootGrid.Background = null;
+            Sidebar.SetResourceReference(Border.BackgroundProperty, "SidebarBrush");
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MARGINS { public int Left, Right, Top, Bottom; }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS margins);
 
     // ------------------------------------------------------------ navigation
 

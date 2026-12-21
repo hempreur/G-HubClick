@@ -173,19 +173,6 @@ public sealed class DeviceManager : IDisposable
         DeviceChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>
-    /// Expérimental : ouvre l'interface HID du clavier dont les rapports de sortie font <paramref name="outputLength"/> octets
-    /// (64 pour le protocole par touche). Retourne null si le clavier n'expose pas une telle interface.
-    /// </summary>
-    public (IHidTransport Transport, HidDeviceInfo Info)? OpenInterfaceWithOutputLength(int outputLength)
-    {
-        if (!_enumerator.IsSupported) return null;
-        var info = _enumerator.Enumerate(G213Protocol.VendorId)
-            .FirstOrDefault(d => d.ProductId == G213Protocol.ProductId && d.OutputReportLength == outputLength);
-        if (info is null) return null;
-        return (_enumerator.Open(info), info);
-    }
-
     /// <summary>Liste toutes les interfaces HID Logitech pour l'outil de diagnostic.</summary>
     public IReadOnlyList<HidDeviceInfo> ListLogitechInterfaces()
     {

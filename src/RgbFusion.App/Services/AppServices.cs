@@ -95,7 +95,13 @@ public sealed class AppServices : IDisposable
 
         Dispatcher.SendFailed += (_, msg) => Log.Error("USB", msg);
         Inputs = new InputHub(Log);
-        Engine = new LightingEngine(Dispatcher, Inputs) { Animations = Animations, TargetFps = Settings.TargetFps, LightsOn = Settings.LightsOn };
+        Engine = new LightingEngine(Dispatcher, Inputs)
+        {
+            Animations = Animations,
+            TargetFps = Settings.TargetFps,
+            LightsOn = Settings.LightsOn,
+            Calibration = Settings.Calibration.BuildLut(),
+        };
         Hook = new KeyboardHook(Inputs.KeyboardActivity, () => Engine.Now);
         ActiveSource = new SetupFrameSource(new LightingSetup());
         Engine.SetActiveSource(ActiveSource);
@@ -364,6 +370,8 @@ public sealed class AppServices : IDisposable
     public void ApplySettings()
     {
         Devices.ForceSimulation = Settings.ForceSimulation;
+        Engine.Calibration = Settings.Calibration.BuildLut();
+        Dispatcher.ForceRefresh();
         Engine.LightsOn = Settings.LightsOn && !(_locked && Settings.TurnOffWhenLocked) && !_suspended;
         ApplyPowerPolicy();
         SaveSettings();

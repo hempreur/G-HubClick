@@ -657,21 +657,6 @@ public static class DeviceTests
     }
 
     [Test]
-    public static void ExperimentalPacketsAreColorCommandsOnly()
-    {
-        Assert.SequenceEqual(Convert.FromHexString("11FF0C3A0701FFFFFF0200000000000000000000"), G213Protocol.ProbeZone(7, RgbColor.White));
-        var frame = G213Protocol.PerKeyFrame(new[] { ((byte)0x14, new RgbColor(1, 2, 3)), ((byte)0x1A, new RgbColor(4, 5, 6)) });
-        Assert.Equal(64, frame.Length);
-        Assert.SequenceEqual(Convert.FromHexString("12FF0C3A0001000E140102031A040506"), frame.Take(16).ToArray());
-        Assert.SequenceEqual(Convert.FromHexString("11FF0C5A00000000000000000000000000000000"), G213Protocol.PerKeyCommit());
-        var t = new FakeTransport();
-        var kb = new G213Keyboard(t, FakeEnumerator.G213);
-        Assert.Throws<ArgumentException>(() => kb.SendExperimental(new byte[20]));
-        kb.SendExperimental(G213Protocol.ProbeZone(9, RgbColor.White));
-        Assert.Equal((byte)9, t.Written[0][4]);
-    }
-
-    [Test]
     public static void KeyboardRejectsZonesBeyondCapabilities()
     {
         var t = new FakeTransport();
@@ -752,6 +737,38 @@ public static class DeviceTests
         m.ForceSimulation = true;
         Assert.Equal(DeviceMode.Simulation, m.Mode);
         Assert.True(changes >= 4, $"Événements de changement : {changes}");
+    }
+
+    [Test]
+    public static void CalibrationLut()
+    {
+        Assert.True(ColorCalibration.Neutral().BuildLut().IsIdentity, "Calibrage neutre = identité");
+        var lut = new ColorCalibration { Gamma = 2.0, BlueGain = 0.5 }.BuildLut();
+        Assert.Equal(new RgbColor(255, 255, 128), lut.Apply(RgbColor.White));
+        Assert.Equal(new RgbColor(64, 64, 32), lut.Apply(new RgbColor(128, 128, 128)));
+        Assert.Equal(new RgbColor(1, 0, 0), lut.Apply(new RgbColor(3, 0, 0)), "Une couleur faible ne s'éteint pas");
+        var broken = new ColorCalibration { Gamma = double.NaN, RedGain = 9 };
+        broken.Normalize();
+        Assert.Near(1, broken.Gamma, 1e-9);
+        Assert.Near(1, broken.RedGain, 1e-9);
+    }
+
+    [Test]
+    public static void CalibrationAppliesToDeviceOnly()
+    {
+        var sim = new SimulatedKeyboard();
+        var d = new FrameDispatcher(() => sim) { MaxRate = 1000 };
+        double clock = 0;
+        var engine = new LightingEngine(d, null, () => clock) { Calibration = new ColorCalibration { BlueGain = 0.5 }.BuildLut() };
+        engine.SetActiveSource(new SetupFrameSource(LightingSetup.Single("zones", new Dictionary<string, string>
+        {
+            ["zone1"] = "#FFFFFF", ["zone2"] = "#FFFFFF", ["zone3"] = "#FFFFFF", ["zone4"] = "#FFFFFF", ["zone5"] = "#FFFFFF",
+        })));
+        RgbColor[]? shown = null;
+        engine.FrameRendered += (a, _) => shown = a;
+        engine.RenderFrame(clock += 0.1);
+        Assert.Equal(new RgbColor(255, 255, 128), sim.Colors[0]);
+        Assert.Equal(RgbColor.White, shown![0]);
     }
 
     [Test]
