@@ -1,0 +1,10 @@
+2026-12-21 01:53:03.021 [Info] Application : Démarrage de G-HubClick 1.4.0.0 — données : D:\a\G-HubClick\G-HubClick\captures\donnees
+2026-12-21 01:53:03.104 [Info] Profils : 13 profils prédéfinis installés.
+2026-12-21 01:53:03.130 [Info] Périphérique : Mode simulation forcé par l'utilisateur.
+2026-12-21 01:53:04.723 [Info] Profils : Profil actif : « Arc-en-ciel » (Manuel — Restauration du dernier profil).
+2026-12-21 01:53:11.687 [Info] Tutoriel : Tutoriel passé.
+2026-12-21 01:53:22.859 [Info] Entrées : Analyse audio activée.
+2026-12-21 01:53:22.865 [Avertissement] Audio : Capture interrompue : WASAPI (périphérique de sortie par défaut) : 0x80070490
+2026-12-21 01:53:25.348 [Info] Entrées : Analyse audio arrêtée.
+2026-12-21 01:53:25.373 [Info] Entrées : Analyse d'écran activée.
+2026-12-21 01:53:27.849 [Info] Entrées : Analyse d'écran arrêtée.

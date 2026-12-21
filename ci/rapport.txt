@@ -1,0 +1,5 @@
+Images moteur mesurées : 25,6/s
+Mode périphérique : Simulation
+Profils : 13, animations : 1
+Erreurs : 0
+Code de sortie : 0

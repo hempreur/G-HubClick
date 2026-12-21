@@ -1,0 +1,17 @@
+  Determining projects to restore...
+  Restored D:\a\G-HubClick\G-HubClick\src\GHubClick.Platform\GHubClick.Platform.csproj (in 203 ms).
+  Restored D:\a\G-HubClick\G-HubClick\src\GHubClick.Core\GHubClick.Core.csproj (in 170 ms).
+  Restored D:\a\G-HubClick\G-HubClick\tests\GHubClick.Tests\GHubClick.Tests.csproj (in 203 ms).
+  Restored D:\a\G-HubClick\G-HubClick\src\GHubClick.App\GHubClick.App.csproj (in 364 ms).
+  Restored D:\a\G-HubClick\G-HubClick\src\GHubClick.Devices\GHubClick.Devices.csproj (in 2 ms).
+  GHubClick.Core -> D:\a\G-HubClick\G-HubClick\src\GHubClick.Core\bin\Release\net8.0\GHubClick.Core.dll
+  GHubClick.Platform -> D:\a\G-HubClick\G-HubClick\src\GHubClick.Platform\bin\Release\net8.0\GHubClick.Platform.dll
+  GHubClick.Devices -> D:\a\G-HubClick\G-HubClick\src\GHubClick.Devices\bin\Release\net8.0\GHubClick.Devices.dll
+  GHubClick.Tests -> D:\a\G-HubClick\G-HubClick\tests\GHubClick.Tests\bin\Release\net8.0\GHubClick.Tests.dll
+  GHubClick.App -> D:\a\G-HubClick\G-HubClick\src\GHubClick.App\bin\Release\net8.0-windows\win-x64\G-HubClick.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:13.79
