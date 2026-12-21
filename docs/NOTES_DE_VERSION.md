@@ -1,3 +1,11 @@
+# RGB Fusion Studio 1.2.1
+
+## Correction
+
+- Erreur « L'élément spécifié est déjà l'enfant logique d'un autre élément » lors d'un retour sur la page Paramètres, ou en cliquant sur « Point de départ G213 » / « Neutre » dans le calibrage.
+
+---
+
 # RGB Fusion Studio 1.2.0
 
 ## Nouveautés

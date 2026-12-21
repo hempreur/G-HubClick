@@ -52,6 +52,13 @@ public sealed class AutoTest
         _steps.Enqueue(() => Capture("10-dashboard-clair"));
         _steps.Enqueue(() => Select("NavAnimator"));
         _steps.Enqueue(() => Capture("11-animator-clair"));
+        // Retours sur des pages déjà construites (régression : reconstruction de Paramètres).
+        _steps.Enqueue(() => Select("NavSettings"));
+        _steps.Enqueue(() => Select("NavLibrary"));
+        _steps.Enqueue(() => Select("NavSettings"));
+        _steps.Enqueue(() => Select("NavCustomize"));
+        _steps.Enqueue(() => Select("NavSettings"));
+        _steps.Enqueue(() => Capture("12-parametres-revisite"));
         _steps.Enqueue(Finish);
         _timer.Tick += (_, _) =>
         {

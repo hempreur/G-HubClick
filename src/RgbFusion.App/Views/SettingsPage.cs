@@ -41,7 +41,7 @@ internal sealed class CalibrationPatternSource : RgbFusion.Core.Engine.IFrameSou
 public sealed class SettingsPage : PageBase
 {
     private readonly CalibrationPatternSource _pattern = new();
-    private readonly StackPanel _hotkeys = new();
+    private StackPanel _hotkeys = new();
     private readonly StackPanel _root = new() { Margin = new Thickness(28, 24, 14, 24) };
 
     public SettingsPage()
@@ -215,6 +215,8 @@ public sealed class SettingsPage : PageBase
         // Raccourcis
         var hk = new StackPanel();
         hk.Children.Add(Ui.Caption("Cliquez dans un champ puis appuyez sur la combinaison souhaitée (au moins un modificateur : Ctrl, Alt, Maj ou Win). Les raccourcis fonctionnent même lorsque la fenêtre est masquée.", "Dim"));
+        // Nouveau conteneur à chaque reconstruction : un élément WPF ne peut avoir qu'un seul parent.
+        _hotkeys = new StackPanel();
         hk.Children.Add(_hotkeys);
         _root.Children.Add(Card(hk, "Raccourcis clavier globaux"));
         BuildHotkeys();
