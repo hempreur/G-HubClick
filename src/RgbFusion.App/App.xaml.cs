@@ -76,6 +76,7 @@ public partial class App : Application
         {
             _services.Settings.ForceSimulation = true;
             _services.Settings.CloseToTray = false;
+            _services.Settings.Transparence = "aucune"; // captures d'écran nettes et reproductibles
             _services.ApplySettings();
         }
         ThemeManager.Apply(_services.Settings.Theme);
@@ -86,6 +87,11 @@ public partial class App : Application
         if (autoDir != null)
         {
             _autoTest = new AutoTest(_window, autoDir);
+            _window.WindowStartupLocation = WindowStartupLocation.Manual;
+            _window.Left = 0;
+            _window.Top = 0;
+            _window.Width = 1440;
+            _window.Height = 900;
             _window.Show();
             _autoTest.Run();
             return;

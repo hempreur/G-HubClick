@@ -78,6 +78,9 @@ public sealed class AutoTest
     private void Capture(string name)
     {
         var root = (FrameworkElement)_window.Content;
+        // La fenêtre peut dépasser l'écran du serveur de test : on force la mise en page à 1440×900.
+        root.Measure(new Size(1440, 900));
+        root.Arrange(new Rect(0, 0, 1440, 900));
         root.UpdateLayout();
         int w = Math.Max(1, (int)root.ActualWidth), h = Math.Max(1, (int)root.ActualHeight);
         var bmp = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
