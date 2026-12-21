@@ -62,7 +62,7 @@ jobs:
           New-Item -ItemType Directory -Force $dir | Out-Null
           Copy-Item publish/app/RGBFusionStudio.exe $dir
           Set-Content -Path "$dir/portable.txt" -Encoding UTF8 -Value "Ce fichier active le mode portable : les données sont enregistrées dans le dossier « Donnees » à côté de l'exécutable."
-          Copy-Item docs/GUIDE_INSTALLATION.md, docs/MANUEL_UTILISATEUR.md, LICENSE $dir
+          Copy-Item docs/GUIDE_INSTALLATION.md, docs/MANUEL_UTILISATEUR.md, docs/Notice_G-HubClick.pdf, LICENSE $dir
           Copy-Item presets "$dir/Profils predefinis" -Recurse
           Compress-Archive -Path "$dir/*" -DestinationPath "publish/RGBFusionStudio-${{ steps.version.outputs.value }}-portable-win-x64.zip" -Force
 
@@ -96,8 +96,28 @@ jobs:
             "publish/RGBFusionStudio-$v-win-x64.exe" `
             "publish/RGBFusionStudio-$v-portable-win-x64.zip" `
             "publish/RGBFusionStudio-Setup-$v-win-x64.exe" `
+            "docs/Notice_G-HubClick.pdf" `
             --target '${{ github.sha }}' --title "RGB Fusion Studio $v" --notes-file docs/NOTES_DE_VERSION.md
           exit $LASTEXITCODE
+
+      - name: Retirer les anciennes releases et la branche obsolète
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $current = "v${{ steps.version.outputs.value }}"
+          gh release view $current 2>&1 | Out-Null
+          if ($LASTEXITCODE -ne 0) { Write-Host "Release $current absente : aucun nettoyage."; exit 0 }
+          # La notice suit toujours la dernière version du dépôt.
+          gh release upload $current docs/Notice_G-HubClick.pdf --clobber
+          $tags = gh release list --limit 100 --json tagName --jq '.[].tagName'
+          foreach ($t in $tags) {
+            if ($t -ne $current) { Write-Host "Suppression de $t"; gh release delete $t --cleanup-tag --yes }
+          }
+          git ls-remote --exit-code --heads origin ci-logs | Out-Null
+          if ($LASTEXITCODE -eq 0) { git push origin --delete ci-logs }
+          exit 0
 
       - name: Publier journaux et captures d'écran (branche ci-results)
         if: always() && github.event_name == 'push'

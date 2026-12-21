@@ -1,3 +1,12 @@
+# RGB Fusion Studio 1.3.1
+
+## Nouveautés
+
+- **Notice d'utilisation PDF** illustrée (14 pages), jointe à la release, incluse dans la version portable et installée avec un raccourci dans le menu Démarrer.
+- Page GitHub refaite : logo G-HubClick et captures d'écran de toutes les sections.
+
+---
+
 # RGB Fusion Studio 1.3.0
 
 ## Nouveautés

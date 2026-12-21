@@ -11,13 +11,14 @@
 
 Rendez-vous sur la page **Releases** du dépôt : <https://github.com/hempreur/G-HubClick/releases>
 
-Trois fichiers sont proposés :
+Quatre fichiers sont proposés :
 
 | Fichier | Usage |
 |---|---|
 | `RGBFusionStudio-Setup-<version>-win-x64.exe` | Installateur classique (menu Démarrer, désinstallation, démarrage automatique facultatif). |
 | `RGBFusionStudio-<version>-portable-win-x64.zip` | Version portable : décompressez et lancez, rien n'est écrit en dehors du dossier. |
 | `RGBFusionStudio-<version>-win-x64.exe` | Exécutable seul. |
+| `Notice_G-HubClick.pdf` | Notice d'utilisation illustrée. |
 
 Les fichiers ne sont pas signés numériquement. Au premier lancement, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquez sur **Informations complémentaires** puis **Exécuter quand même**. Ne désactivez pas SmartScreen.
 

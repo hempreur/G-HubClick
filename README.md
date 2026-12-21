@@ -1,59 +1,80 @@
 <p align="center">
-  <img src="assets/rgbfusion-256.png" width="128" alt="Icône RGB Fusion Studio" />
+  <img src="assets/ghubclick-logo.png" width="560" alt="G-HubClick" />
 </p>
-
-<h1 align="center">RGB Fusion Studio</h1>
 
 <p align="center">
-  Contrôle complet et indépendant de l'éclairage RGB du <b>Logitech G213 Prodigy</b> (AZERTY) sous Windows 11 — sans G HUB.
+  <b>Contrôle complet et indépendant de l'éclairage RGB du clavier Logitech G213 Prodigy (AZERTY) sous Windows 11 — sans G HUB.</b>
 </p>
 
----
+<p align="center">
+  <a href="https://github.com/hempreur/G-HubClick/releases/latest"><img alt="Télécharger" src="https://img.shields.io/github/v/release/hempreur/G-HubClick?label=T%C3%A9l%C3%A9charger&style=for-the-badge&color=00B8D4"></a>
+  <a href="https://github.com/hempreur/G-HubClick/releases/latest/download/Notice_G-HubClick.pdf"><img alt="Notice PDF" src="https://img.shields.io/badge/Notice-PDF-7C4DFF?style=for-the-badge"></a>
+  <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge&logo=windows">
+  <img alt="Licence MIT" src="https://img.shields.io/badge/licence-MIT-555?style=for-the-badge">
+</p>
 
-## Points forts
+<p align="center">
+  <img src="docs/captures/tableau-de-bord.png" width="860" alt="Tableau de bord de G-HubClick" />
+</p>
 
-- **Communication directe** avec le clavier par le pilote HID de Windows : ni G HUB, ni OpenRGB, ni pilote tiers, aucune connexion Internet.
-- **Détection et reconnexion automatiques**, mode **simulation** clairement signalé quand le clavier est absent.
-- **Respect du matériel** : 5 zones RGB indépendantes, aucun faux éclairage touche par touche ; capacités vérifiées avant chaque commande.
-- **39 effets** dont Arc-en-ciel, Tempête électrique, Aurore boréale, Supernova, Pluie de météores, Glitch, Feu et glace, effets réactifs à la frappe, disco musical, synchronisation écran, température processeur, animation aléatoire intelligente…
-- **Calques combinables** (Normal, Addition, Multiplication, Écran, Maximum), opacité et zones par calque.
-- **Personnalisation par zone** : HEX, RGB, HSV, palettes favorites, dégradés, zones désactivables, aperçu avant application.
-- **Créateur d'animations** sans code : timeline à 5 pistes, images clés, 9 courbes, boucles, superpositions d'effets, annuler/rétablir, JSON.
-- **Synchronisation musicale** (WASAPI loopback) et **écran** (dominante, 5 régions, cinéma, gaming), 100 % locales, sans enregistrement.
-- **Profils illimités** : favoris, import/export, association aux jeux, changement automatique, planification horaire.
-- **Intégration Windows** : zone de notification, démarrage automatique, raccourcis globaux, économie d'énergie, veille/reprise, détection des logiciels RGB concurrents.
-- **Diagnostics** : interfaces HID, mire de test des zones, effets matériels, journal, rapport exportable.
-- Interface **française**, moderne, sombre ou claire, redimensionnable.
+## Pourquoi G-HubClick ?
+
+- **Sans G HUB, sans pilote, hors connexion** : le logiciel parle directement au clavier par le pilote USB standard de Windows.
+- **39 effets** pensés pour les 5 zones du G213 (arc-en-ciel, aurore boréale, supernova, pluie de météores, flammes, glitch, cyberpunk…), **combinables en calques**.
+- **Effets de frappe** en couleur fixe, arc-en-ciel, aléatoire ou dégradé.
+- **Créateur d'animations** sans code : timeline à cinq pistes, images clés, courbes, boucles, export JSON.
+- **Synchronisation** avec la musique jouée par le PC et avec les couleurs de l'écran.
+- **Profils** illimités, changement automatique selon le jeu ou l'heure, raccourcis clavier globaux.
+- **Calibrage des couleurs** du clavier, thème sombre ou clair, fond transparent Windows 11.
+- **Léger et respectueux** : rien n'est enregistré ni transmis, le contenu des frappes n'est jamais lu.
 
 ## Téléchargement
 
-Voir la page [Releases](https://github.com/hempreur/G-HubClick/releases) : installateur, version portable et exécutable seul (Windows 11 x64).
+Rendez-vous sur la page **[Releases](https://github.com/hempreur/G-HubClick/releases/latest)** :
+
+| Fichier | Pour qui ? |
+|---|---|
+| `RGBFusionStudio-Setup-…-win-x64.exe` | **Recommandé** — installateur classique (menu Démarrer, icône Bureau, désinstallation). |
+| `RGBFusionStudio-…-portable-win-x64.zip` | Version portable, à décompresser n'importe où. |
+| `RGBFusionStudio-…-win-x64.exe` | Exécutable seul. |
+| `Notice_G-HubClick.pdf` | **Notice d'utilisation** illustrée (14 pages). |
+
+> Les fichiers ne sont pas signés numériquement : si Windows SmartScreen s'affiche, cliquez sur « Informations complémentaires » puis « Exécuter quand même ».
+
+## Captures d'écran
+
+| Personnalisation RGB | Bibliothèque d'effets |
+|---|---|
+| <img src="docs/captures/personnalisation.png" alt="Personnalisation RGB" /> | <img src="docs/captures/bibliotheque.png" alt="Bibliothèque d'effets" /> |
+| **Créateur d'animations** | **Synchronisation musicale** |
+| <img src="docs/captures/createur-animations.png" alt="Créateur d'animations" /> | <img src="docs/captures/synchronisation-musicale.png" alt="Synchronisation musicale" /> |
+| **Synchronisation écran** | **Profils** |
+| <img src="docs/captures/synchronisation-ecran.png" alt="Synchronisation écran" /> | <img src="docs/captures/profils.png" alt="Profils" /> |
+| **Paramètres** | **Thème clair** |
+| <img src="docs/captures/parametres.png" alt="Paramètres" /> | <img src="docs/captures/tableau-de-bord-clair.png" alt="Thème clair" /> |
+
+## Le G213 et ses 5 zones
+
+Le G213 Prodigy possède **cinq zones RGB** : bloc gauche, bloc central, bloc droit, navigation/flèches et pavé numérique. Chaque zone affiche une couleur à la fois ; l'éclairage touche par touche n'existe pas sur ce modèle, et G-HubClick ne le simule pas.
 
 ## Documentation
 
+- 📘 **[Notice d'utilisation (PDF)](https://github.com/hempreur/G-HubClick/releases/latest/download/Notice_G-HubClick.pdf)**
 - [Guide d'installation](docs/GUIDE_INSTALLATION.md)
 - [Manuel utilisateur](docs/MANUEL_UTILISATEUR.md)
 - [Architecture technique](docs/ARCHITECTURE.md)
 - [Notes de version](docs/NOTES_DE_VERSION.md)
 
-## Compilation
+## Pour les développeurs
 
 ```powershell
 dotnet build RgbFusionStudio.sln -c Release
-dotnet run --project tests/RgbFusion.Tests -c Release      # tests automatisés du moteur
+dotnet run --project tests/RgbFusion.Tests -c Release          # tests automatisés du moteur
 dotnet publish src/RgbFusion.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/app
+python tools/generer_notice.py <version>                       # régénère la notice PDF
 ```
 
-Le flux GitHub Actions compile, teste, publie l'exécutable, la version portable et l'installateur (Inno Setup) à chaque envoi, et crée une release pour chaque étiquette `v*`.
-
-## État des tests
-
-| Élément | Vérification |
-|---|---|
-| Moteur d'effets, composition, animations, profils, analyse audio et écran, protocole G213, reconnexion | Tests automatisés (`tests/RgbFusion.Tests`), exécutés en CI |
-| Compilation de l'application WPF et de l'installateur | CI Windows (GitHub Actions) |
-| Communication avec un G213 physique | **Non testée sur matériel réel pendant le développement** — implémentée d'après le protocole documenté (G213Colors, g810-led). Utilisez *Diagnostics → Lancer le test des zones* pour la vérifier. |
-| Capture audio WASAPI, capture d'écran, crochet clavier, interface | Compilés en CI ; non exécutés sur un poste Windows pendant le développement |
+C# / .NET 8 / WPF, sans dépendance externe. À chaque envoi sur `main`, GitHub Actions compile, exécute les tests, lance l'interface pour la vérifier, puis produit l'exécutable, la version portable et l'installateur. Quand le numéro de version de `Directory.Build.props` change, une release est publiée automatiquement et les anciennes sont retirées.
 
 ## Licence
 

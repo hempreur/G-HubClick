@@ -45,12 +45,13 @@ Name: "autostart"; Description: "Lancer RGB Fusion Studio au démarrage de Windo
 Source: "..\publish\app\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\GUIDE_INSTALLATION.md"; DestDir: "{app}\Documentation"; Flags: ignoreversion
 Source: "..\docs\MANUEL_UTILISATEUR.md"; DestDir: "{app}\Documentation"; Flags: ignoreversion
+Source: "..\docs\Notice_G-HubClick.pdf"; DestDir: "{app}\Documentation"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\presets\*.json"; DestDir: "{app}\Profils predefinis"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autoprograms}\Manuel utilisateur RGB Fusion Studio"; Filename: "{app}\Documentation\MANUEL_UTILISATEUR.md"
+Name: "{autoprograms}\Notice d'utilisation G-HubClick"; Filename: "{app}\Documentation\Notice_G-HubClick.pdf"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
