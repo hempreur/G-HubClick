@@ -95,6 +95,8 @@ public partial class MainWindow : Window
     // ------------------------------------------------------------ apparence Windows 11
 
     private static bool IsWindows11 => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
+    /// <summary>DWMWA_SYSTEMBACKDROP_TYPE est pris en charge à partir de Windows 11 22H2 (build 22621).</summary>
+    private static bool SupportsBackdrop => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621);
 
     /// <summary>Barre de titre sombre/claire, coins arrondis et fond translucide Mica (Windows 11).</summary>
     public void ApplyBackdrop()
@@ -108,28 +110,33 @@ public partial class MainWindow : Window
         int round = 2; // DWMWCP_ROUND
         DwmSetWindowAttribute(h, 33, ref round, sizeof(int)); // DWMWA_WINDOW_CORNER_PREFERENCE
 
-        bool mica = _s.Settings.Mica;
-        var margins = mica ? new MARGINS { Left = -1, Right = -1, Top = -1, Bottom = -1 } : new MARGINS();
+        string mode = SupportsBackdrop ? _s.Settings.Transparence : "aucune";
+        bool transparent = mode != "aucune";
+        var margins = transparent ? new MARGINS { Left = -1, Right = -1, Top = -1, Bottom = -1 } : new MARGINS();
         DwmExtendFrameIntoClientArea(h, ref margins);
-        int backdrop = mica ? 2 : 1; // DWMSBT_MAINWINDOW (Mica) ou aucun
+        int backdrop = mode switch { "mica" => 2, "acrylique" => 3, _ => 1 }; // DWMSBT_MAINWINDOW / TRANSIENTWINDOW / NONE
         DwmSetWindowAttribute(h, 38, ref backdrop, sizeof(int)); // DWMWA_SYSTEMBACKDROP_TYPE
 
         var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(this);
-        if (chrome != null) chrome.GlassFrameThickness = mica ? new Thickness(-1) : new Thickness(0);
+        if (chrome != null) chrome.GlassFrameThickness = transparent ? new Thickness(-1) : new Thickness(0);
         if (_hwnd.CompositionTarget != null)
-            _hwnd.CompositionTarget.BackgroundColor = mica ? System.Windows.Media.Colors.Transparent : System.Windows.Media.Colors.Black;
+            _hwnd.CompositionTarget.BackgroundColor = transparent ? System.Windows.Media.Colors.Transparent : System.Windows.Media.Colors.Black;
 
-        if (mica)
+        if (transparent)
         {
+            bool acrylic = mode == "acrylique";
             Background = System.Windows.Media.Brushes.Transparent;
-            RootGrid.SetResourceReference(Panel.BackgroundProperty, "MicaTintBrush");
-            Sidebar.SetResourceReference(Border.BackgroundProperty, "SidebarMicaBrush");
+            RootGrid.SetResourceReference(Panel.BackgroundProperty, acrylic ? "AcrylicTintBrush" : "MicaTintBrush");
+            Sidebar.SetResourceReference(Border.BackgroundProperty, acrylic ? "SidebarAcrylicBrush" : "SidebarMicaBrush");
+            // Cartes légèrement translucides : la transparence reste visible sans nuire à la lisibilité.
+            Resources["CardBrush"] = FindResource("CardTransparentBrush");
         }
         else
         {
             SetResourceReference(BackgroundProperty, "BgBrush");
             RootGrid.Background = null;
             Sidebar.SetResourceReference(Border.BackgroundProperty, "SidebarBrush");
+            Resources.Remove("CardBrush");
         }
     }
 
@@ -185,7 +192,7 @@ public partial class MainWindow : Window
         StatusMode.Text = real ? "G213 connecté — contrôle réel" : "Mode simulation";
         StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, real ? "SuccessBrush" : "WarningBrush");
         StatusProfile.Text = _s.ActiveProfile is { } p ? "Profil : " + p.Name : "Aucun profil";
-        _tray.Text = Truncate($"RGB Fusion Studio — {(real ? "G213 connecté" : "simulation")} — {_s.ActiveProfile?.Name ?? "aucun profil"}", 63);
+        _tray.Text = Truncate($"G-HubClick — {(real ? "G213 connecté" : "simulation")} — {_s.ActiveProfile?.Name ?? "aucun profil"}", 63);
     }
 
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..(max - 1)] + "…";
@@ -208,7 +215,7 @@ public partial class MainWindow : Window
             if (!_trayHintShown)
             {
                 _trayHintShown = true;
-                _tray.ShowBalloonTip(3000, "RGB Fusion Studio", "L'éclairage reste actif en arrière-plan. Clic droit sur l'icône pour quitter.", WinForms.ToolTipIcon.Info);
+                _tray.ShowBalloonTip(3000, "G-HubClick", "L'éclairage reste actif en arrière-plan. Clic droit sur l'icône pour quitter.", WinForms.ToolTipIcon.Info);
             }
             return;
         }
@@ -240,7 +247,7 @@ public partial class MainWindow : Window
 
     private WinForms.NotifyIcon CreateTray()
     {
-        var tray = new WinForms.NotifyIcon { Text = "RGB Fusion Studio", Visible = true };
+        var tray = new WinForms.NotifyIcon { Text = "G-HubClick", Visible = true };
         using (var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("RgbFusion.App.Assets.rgbfusion.ico"))
         {
             if (stream != null) tray.Icon = new System.Drawing.Icon(stream);
@@ -256,7 +263,7 @@ public partial class MainWindow : Window
     private void BuildTrayMenu(WinForms.ContextMenuStrip menu)
     {
         menu.Items.Clear();
-        menu.Items.Add("Ouvrir RGB Fusion Studio", null, (_, _) => ShowFromTray());
+        menu.Items.Add("Ouvrir G-HubClick", null, (_, _) => ShowFromTray());
         var profiles = new WinForms.ToolStripMenuItem("Profils");
         foreach (var p in _s.Profiles)
         {

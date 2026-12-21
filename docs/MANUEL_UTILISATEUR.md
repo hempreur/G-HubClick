@@ -100,7 +100,7 @@ Réglages : moniteur, fréquence d'analyse (2 à 60 Hz), correction de saturatio
 
 ## Paramètres
 
-- Mode sombre ou clair ; fond translucide **Mica** et coins arrondis sous Windows 11 (désactivable).
+- Mode sombre ou clair ; **transparence** de la fenêtre sous Windows 11 22H2 et ultérieur : acrylique (arrière-plan flouté, par défaut), Mica (discret) ou opaque ; coins arrondis.
 - **Calibrage des couleurs du clavier** : gamma et gains rouge/vert/bleu, appliqués uniquement à ce qui est envoyé au clavier. Choisissez une mire (niveaux de gris, blanc, dégradé, couleurs primaires) affichée sur le clavier, puis ajustez à l'œil : les niveaux de gris doivent paraître régulièrement espacés, le blanc neutre. « Point de départ G213 » propose gamma 1,8, vert 85 %, bleu 70 % ; « Neutre » désactive toute correction.
 - Démarrage avec Windows, démarrage réduit, fermeture vers la zone de notification.
 - Images par seconde.

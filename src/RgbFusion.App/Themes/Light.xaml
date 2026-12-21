@@ -7,6 +7,10 @@
     <SolidColorBrush x:Key="SidebarBrush" Color="#E4E8F1" />
     <SolidColorBrush x:Key="MicaTintBrush" Color="#B8EEF1F7" />
     <SolidColorBrush x:Key="SidebarMicaBrush" Color="#70E4E8F1" />
+    <SolidColorBrush x:Key="AcrylicTintBrush" Color="#4DF4F6FB" />
+    <SolidColorBrush x:Key="SidebarAcrylicBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CardTransparentBrush" Color="#D9FFFFFF" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="Surface2Brush" Color="#F3F5FA" />
     <SolidColorBrush x:Key="HoverBrush" Color="#E6EBF5" />

@@ -128,8 +128,18 @@ public sealed class SettingsPage : PageBase
         dark.Checked += (_, _) => { st.Theme = AppTheme.Sombre; ThemeManager.Apply(st.Theme); Save(); };
         light.Checked += (_, _) => { st.Theme = AppTheme.Clair; ThemeManager.Apply(st.Theme); Save(); };
         look.Children.Add(Row(dark, light));
-        look.Children.Add(Ui.Switch("Fond translucide Mica (Windows 11)", st.Mica, on => { st.Mica = on; Save(); }));
-        look.Children.Add(Ui.Caption("Le fond Mica laisse deviner le fond d'écran à travers la fenêtre. Sans effet sous Windows 10.", "Dim"));
+        look.Children.Add(Ui.Caption("Transparence de la fenêtre (Windows 11)"));
+        var transp = new WrapPanel();
+        foreach (var (key, label) in new[] { ("acrylique", "Acrylique (transparent flouté)"), ("mica", "Mica (discret)"), ("aucune", "Opaque") })
+        {
+            var rb = new RadioButton { Content = label, GroupName = "transparence", IsChecked = st.Transparence == key };
+            rb.SetResourceReference(StyleProperty, "ChipRadio");
+            string k = key;
+            rb.Checked += (_, _) => { st.Transparence = k; Save(); };
+            transp.Children.Add(rb);
+        }
+        look.Children.Add(transp);
+        look.Children.Add(Ui.Caption("Acrylique : ce qui se trouve derrière la fenêtre apparaît flouté, comme dans les menus de Windows. Mica : seul le fond d'écran teinte légèrement la fenêtre. Nécessite Windows 11 version 22H2 ou ultérieure.", "Dim"));
         cards.Add(Card(look, "Apparence"));
 
         // Démarrage

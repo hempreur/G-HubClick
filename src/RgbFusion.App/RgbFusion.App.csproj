@@ -20,6 +20,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\brand.png" />
     <EmbeddedResource Include="Assets\rgbfusion.ico" LogicalName="RgbFusion.App.Assets.rgbfusion.ico" />
   </ItemGroup>
   <ItemGroup>

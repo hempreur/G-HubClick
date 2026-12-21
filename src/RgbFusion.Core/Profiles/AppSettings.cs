@@ -127,8 +127,8 @@ public sealed class AppSettings
     public List<ColorPalette> Palettes { get; set; } = ColorPalette.CreateDefaults();
     public List<string> RecentColors { get; set; } = new();
     public ColorCalibration Calibration { get; set; } = new();
-    /// <summary>Fond translucide « Mica » de Windows 11.</summary>
-    public bool Mica { get; set; } = true;
+    /// <summary>Transparence de la fenêtre (Windows 11) : « aucune », « mica » ou « acrylique ».</summary>
+    public string Transparence { get; set; } = "acrylique";
 
     public static List<HotkeyBinding> DefaultHotkeys() => new()
     {
@@ -148,6 +148,7 @@ public sealed class AppSettings
         Schedule ??= new List<ScheduleEntry>();
         Palettes ??= ColorPalette.CreateDefaults();
         RecentColors ??= new List<string>();
+        if (Transparence is not ("aucune" or "mica" or "acrylique")) Transparence = "acrylique";
         Calibration ??= new ColorCalibration();
         Calibration.Normalize();
         Hotkeys ??= DefaultHotkeys();

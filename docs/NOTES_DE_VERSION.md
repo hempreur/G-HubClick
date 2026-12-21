@@ -1,3 +1,12 @@
+# RGB Fusion Studio 1.3.0
+
+## Nouveautés
+
+- Nouvelle identité visuelle **G-HubClick** : logo dans le menu, icône de l'exécutable, des raccourcis, de l'installateur et de la zone de notification ; titre de la fenêtre.
+- **Fond transparent façon Windows 11** : effet acrylique (arrière-plan flouté visible à travers la fenêtre) activé par défaut, ou Mica discret, ou opaque (Paramètres → Apparence). Les cartes deviennent légèrement translucides.
+
+---
+
 # RGB Fusion Studio 1.2.1
 
 ## Correction
