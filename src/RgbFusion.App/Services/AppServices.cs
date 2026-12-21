@@ -53,7 +53,7 @@ public sealed class AppServices : IDisposable
         Directory.CreateDirectory(paths.Root);
         Log = new DiagnosticLog();
         Log.EnableFile(Path.Combine(paths.Logs, "rgbfusion.log"));
-        Log.Info("Application", $"Démarrage de RGB Fusion Studio {typeof(AppServices).Assembly.GetName().Version} — données : {paths.Root}");
+        Log.Info("Application", $"Démarrage de G-HubClick {typeof(AppServices).Assembly.GetName().Version} — données : {paths.Root}");
 
         SettingsStore = new SettingsStore(paths.SettingsFile);
         Settings = SettingsStore.Load(out var settingsError);
@@ -145,6 +145,12 @@ public sealed class AppServices : IDisposable
 
     public void Start()
     {
+        // Après une mise à jour (exécutable renommé ou déplacé), le démarrage automatique pointe vers l'exécutable actuel.
+        if (OperatingSystem.IsWindows() && Environment.ProcessPath is { } exe)
+        {
+            try { if (StartupManager.IsEnabled()) StartupManager.SetEnabled(true, exe); }
+            catch (Exception ex) { Log.Warning("Démarrage", ex.Message); }
+        }
         var initial = Profiles.FirstOrDefault(p => p.Id == Settings.ActiveProfileId) ?? Profiles.FirstOrDefault();
         if (initial != null) ApplyProfile(initial, ProfileReason.Manuel, "Restauration du dernier profil");
         Devices.Start();
@@ -482,7 +488,7 @@ public sealed class AppServices : IDisposable
     {
         if (!OperatingSystem.IsWindows()) return;
         string? fg = ForegroundApplication.Current();
-        if (fg == "rgbfusionstudio.exe") fg = _lastForeground; // ignorer notre propre fenêtre
+        if (fg is "g-hubclick.exe" or "rgbfusionstudio.exe") fg = _lastForeground; // ignorer notre propre fenêtre
         if (fg != _lastForeground)
         {
             _lastForeground = fg;
@@ -555,7 +561,7 @@ public sealed class AppServices : IDisposable
         Inputs.Dispose();
         Devices.Dispose();
         SaveSettings();
-        Log.Info("Application", "Arrêt de RGB Fusion Studio.");
+        Log.Info("Application", "Arrêt de G-HubClick.");
     }
 
     public void Dispose() => Shutdown();

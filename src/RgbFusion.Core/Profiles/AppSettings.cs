@@ -45,7 +45,7 @@ public sealed class HotkeyBinding
         HotkeyAction.BasculerEclairage => "Allumer / éteindre l'éclairage",
         HotkeyAction.LuminositePlus => "Augmenter la luminosité",
         HotkeyAction.LuminositeMoins => "Diminuer la luminosité",
-        HotkeyAction.AfficherFenetre => "Afficher RGB Fusion Studio",
+        HotkeyAction.AfficherFenetre => "Afficher G-HubClick",
         _ => a.ToString(),
     };
 }

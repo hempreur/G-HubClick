@@ -14,7 +14,7 @@ namespace RgbFusion.App.Services;
 /// <summary>
 /// Test de démarrage automatisé (utilisé par l'intégration continue) : ouvre chaque section,
 /// laisse le moteur tourner, capture chaque écran en PNG et signale toute exception.
-/// Lancement : RGBFusionStudio.exe --autotest &lt;dossier de sortie&gt;
+/// Lancement : G-HubClick.exe --autotest &lt;dossier de sortie&gt;
 /// </summary>
 public sealed class AutoTest
 {

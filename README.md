@@ -34,9 +34,9 @@ Rendez-vous sur la page **[Releases](https://github.com/hempreur/G-HubClick/rele
 
 | Fichier | Pour qui ? |
 |---|---|
-| `RGBFusionStudio-Setup-…-win-x64.exe` | **Recommandé** — installateur classique (menu Démarrer, icône Bureau, désinstallation). |
-| `RGBFusionStudio-…-portable-win-x64.zip` | Version portable, à décompresser n'importe où. |
-| `RGBFusionStudio-…-win-x64.exe` | Exécutable seul. |
+| `G-HubClick-Setup-…-win-x64.exe` | **Recommandé** — installateur classique (menu Démarrer, icône Bureau, désinstallation). |
+| `G-HubClick-…-portable-win-x64.zip` | Version portable, à décompresser n'importe où. |
+| `G-HubClick-…-win-x64.exe` | Exécutable seul. |
 | `Notice_G-HubClick.pdf` | **Notice d'utilisation** illustrée (14 pages). |
 
 > Les fichiers ne sont pas signés numériquement : si Windows SmartScreen s'affiche, cliquez sur « Informations complémentaires » puis « Exécuter quand même ».

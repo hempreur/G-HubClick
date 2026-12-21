@@ -201,7 +201,7 @@ public sealed class SettingsPage : PageBase
         var dev = new StackPanel();
         dev.Children.Add(Ui.Switch("Forcer le mode simulation (ne jamais piloter le clavier)", st.ForceSimulation, on => { st.ForceSimulation = on; Save(); }));
         dev.Children.Add(Ui.Switch("Signaler les autres logiciels RGB en cours d'exécution", st.WarnRgbConflicts, on => { st.WarnRgbConflicts = on; Save(); }));
-        dev.Children.Add(Ui.Caption("RGB Fusion Studio communique directement avec le clavier par le pilote HID de Windows. G HUB et OpenRGB ne sont pas nécessaires ; s'ils sont ouverts, ils peuvent écraser les couleurs.", "Dim"));
+        dev.Children.Add(Ui.Caption("G-HubClick communique directement avec le clavier par le pilote HID de Windows. G HUB et OpenRGB ne sont pas nécessaires ; s'ils sont ouverts, ils peuvent écraser les couleurs.", "Dim"));
         cards.Add(Card(dev, "Périphérique"));
 
         // Données

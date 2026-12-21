@@ -259,9 +259,9 @@ bullets(["Windows 11 64 bits (Windows 10 version 1809 ou ultérieure également 
 H2("Téléchargement")
 P("Rendez-vous dans la rubrique <b>Releases</b> du dépôt GitHub et choisissez :")
 table([["Fichier", "Utilisation"],
-       ["RGBFusionStudio-Setup-…-win-x64.exe", "Installateur : menu Démarrer, icône Bureau, désinstallation, démarrage automatique facultatif."],
-       ["RGBFusionStudio-…-portable-win-x64.zip", "Version portable : à décompresser n'importe où (clé USB…). Les données restent dans le dossier."],
-       ["RGBFusionStudio-…-win-x64.exe", "Exécutable seul, à lancer directement."]], [68 * mm, W - 2 * MARGIN - 68 * mm])
+       ["G-HubClick-Setup-…-win-x64.exe", "Installateur : menu Démarrer, icône Bureau, désinstallation, démarrage automatique facultatif."],
+       ["G-HubClick-…-portable-win-x64.zip", "Version portable : à décompresser n'importe où (clé USB…). Les données restent dans le dossier."],
+       ["G-HubClick-…-win-x64.exe", "Exécutable seul, à lancer directement."]], [68 * mm, W - 2 * MARGIN - 68 * mm])
 H2("Installer")
 steps(["Lancez l'installateur.",
        "Choisissez « pour moi uniquement » (recommandé, sans droits administrateur).",

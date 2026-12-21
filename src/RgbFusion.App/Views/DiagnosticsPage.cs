@@ -276,10 +276,10 @@ public sealed class DiagnosticsPage : PageBase
 
     private void ExportReport()
     {
-        var dlg = new SaveFileDialog { Filter = "Rapport texte (*.txt)|*.txt", FileName = $"RGBFusion-diagnostic-{DateTime.Now:yyyyMMdd-HHmm}.txt" };
+        var dlg = new SaveFileDialog { Filter = "Rapport texte (*.txt)|*.txt", FileName = $"G-HubClick-diagnostic-{DateTime.Now:yyyyMMdd-HHmm}.txt" };
         if (dlg.ShowDialog() != true) return;
         var sb = new StringBuilder();
-        sb.AppendLine("RGB Fusion Studio — rapport de diagnostic");
+        sb.AppendLine("G-HubClick — rapport de diagnostic");
         sb.AppendLine($"Date : {DateTime.Now:F}");
         sb.AppendLine($"Version : {typeof(DiagnosticsPage).Assembly.GetName().Version}");
         sb.AppendLine($"Système : {RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture}) — .NET {Environment.Version}");

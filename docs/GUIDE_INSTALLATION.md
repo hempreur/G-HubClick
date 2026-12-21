@@ -1,4 +1,4 @@
-# Guide d'installation — RGB Fusion Studio
+# Guide d'installation — G-HubClick
 
 ## Configuration requise
 
@@ -15,34 +15,34 @@ Quatre fichiers sont proposés :
 
 | Fichier | Usage |
 |---|---|
-| `RGBFusionStudio-Setup-<version>-win-x64.exe` | Installateur classique (menu Démarrer, désinstallation, démarrage automatique facultatif). |
-| `RGBFusionStudio-<version>-portable-win-x64.zip` | Version portable : décompressez et lancez, rien n'est écrit en dehors du dossier. |
-| `RGBFusionStudio-<version>-win-x64.exe` | Exécutable seul. |
+| `G-HubClick-Setup-<version>-win-x64.exe` | Installateur classique (menu Démarrer, désinstallation, démarrage automatique facultatif). |
+| `G-HubClick-<version>-portable-win-x64.zip` | Version portable : décompressez et lancez, rien n'est écrit en dehors du dossier. |
+| `G-HubClick-<version>-win-x64.exe` | Exécutable seul. |
 | `Notice_G-HubClick.pdf` | Notice d'utilisation illustrée. |
 
 Les fichiers ne sont pas signés numériquement. Au premier lancement, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquez sur **Informations complémentaires** puis **Exécuter quand même**. Ne désactivez pas SmartScreen.
 
 ## Installation avec l'installateur
 
-1. Lancez `RGBFusionStudio-Setup-<version>-win-x64.exe`.
+1. Lancez `G-HubClick-Setup-<version>-win-x64.exe`.
 2. Choisissez l'installation pour vous seul (recommandé, aucun droit administrateur) ou pour tous les utilisateurs.
-3. Cochez éventuellement « Lancer RGB Fusion Studio au démarrage de Windows ».
+3. Cochez éventuellement « Lancer G-HubClick au démarrage de Windows ».
 4. Terminez : l'application démarre.
 
-Désinstallation : *Paramètres Windows → Applications → Applications installées → RGB Fusion Studio → Désinstaller*. Vos profils restent dans `%APPDATA%\RGB Fusion Studio` (supprimez ce dossier pour tout effacer).
+Désinstallation : *Paramètres Windows → Applications → Applications installées → G-HubClick → Désinstaller*. Vos profils restent dans `%APPDATA%\RGB Fusion Studio` (supprimez ce dossier pour tout effacer).
 
 ## Version portable
 
 1. Décompressez l'archive où vous voulez (clé USB, dossier personnel…).
-2. Lancez `RGBFusionStudio.exe`.
+2. Lancez `G-HubClick.exe`.
 
 Le fichier `portable.txt` présent à côté de l'exécutable active le mode portable : profils, animations et journaux sont enregistrés dans le sous-dossier `Donnees`.
 
 ## Logitech G HUB et OpenRGB
 
-RGB Fusion Studio communique **directement** avec le clavier par le pilote HID générique de Windows (fourni et signé par Microsoft). **G HUB et OpenRGB ne sont pas nécessaires** ; aucune configuration d'OpenRGB n'est requise.
+G-HubClick communique **directement** avec le clavier par le pilote HID générique de Windows (fourni et signé par Microsoft). **G HUB et OpenRGB ne sont pas nécessaires** ; aucune configuration d'OpenRGB n'est requise.
 
-En revanche, si G HUB (ou un autre logiciel RGB) est ouvert, il peut renvoyer ses propres couleurs au clavier et provoquer des clignotements. RGB Fusion Studio détecte ces logiciels et l'indique sur le Tableau de bord. Pour un fonctionnement optimal :
+En revanche, si G HUB (ou un autre logiciel RGB) est ouvert, il peut renvoyer ses propres couleurs au clavier et provoquer des clignotements. G-HubClick détecte ces logiciels et l'indique sur le Tableau de bord. Pour un fonctionnement optimal :
 
 - quittez G HUB depuis sa zone de notification, ou désinstallez-le ;
 - ou, dans G HUB, désactivez le contrôle de l'éclairage du G213.
@@ -84,5 +84,5 @@ dotnet run --project tests/RgbFusion.Tests -c Release
 dotnet publish src/RgbFusion.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/app
 ```
 
-L'installateur se construit avec Inno Setup 6 : `ISCC.exe installer\RGBFusionStudio.iss`.
+L'installateur se construit avec Inno Setup 6 : `ISCC.exe installer\G-HubClick.iss`.
 Le flux GitHub Actions `.github/workflows/build.yml` réalise toutes ces étapes automatiquement.

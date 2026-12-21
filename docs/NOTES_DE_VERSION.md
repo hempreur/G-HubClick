@@ -1,4 +1,14 @@
-# RGB Fusion Studio 1.3.1
+# G-HubClick 1.3.2
+
+## Changement
+
+- Le logiciel porte désormais partout son nom **G-HubClick** : exécutable `G-HubClick.exe`, installateur, fichiers de la release, messages et documentation.
+- La mise à jour remplace automatiquement l'ancien `RGBFusionStudio.exe` et ses raccourcis ; le démarrage automatique avec Windows est repris tel quel.
+- Vos profils, animations et réglages sont conservés (dossier `%APPDATA%\RGB Fusion Studio`, inchangé).
+
+---
+
+# G-HubClick 1.3.1
 
 ## Nouveautés
 
@@ -7,7 +17,7 @@
 
 ---
 
-# RGB Fusion Studio 1.3.0
+# G-HubClick 1.3.0
 
 ## Nouveautés
 
@@ -16,7 +26,7 @@
 
 ---
 
-# RGB Fusion Studio 1.2.1
+# G-HubClick 1.2.1
 
 ## Correction
 
@@ -24,7 +34,7 @@
 
 ---
 
-# RGB Fusion Studio 1.2.0
+# G-HubClick 1.2.0
 
 ## Nouveautés
 
@@ -38,7 +48,7 @@
 
 ---
 
-# RGB Fusion Studio 1.1.0
+# G-HubClick 1.1.0
 
 ## Nouveautés
 
@@ -53,7 +63,7 @@
 
 ---
 
-# RGB Fusion Studio 1.0.0
+# G-HubClick 1.0.0
 
 Première version : contrôle complet de l'éclairage du Logitech G213 Prodigy (AZERTY) sous Windows 11, sans G HUB ni OpenRGB.
 
@@ -70,9 +80,9 @@ Première version : contrôle complet de l'éclairage du Logitech G213 Prodigy (
 
 ## Fichiers
 
-- `RGBFusionStudio-Setup-…-win-x64.exe` : installateur (sans droits administrateur).
-- `RGBFusionStudio-…-portable-win-x64.zip` : version portable.
-- `RGBFusionStudio-…-win-x64.exe` : exécutable seul.
+- `G-HubClick-Setup-…-win-x64.exe` : installateur (sans droits administrateur).
+- `G-HubClick-…-portable-win-x64.zip` : version portable.
+- `G-HubClick-…-win-x64.exe` : exécutable seul.
 
 ## Limites connues
 

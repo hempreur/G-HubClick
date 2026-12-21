@@ -67,7 +67,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Impossible d'initialiser RGB Fusion Studio :\n" + ex.Message, "RGB Fusion Studio", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("Impossible d'initialiser G-HubClick :\n" + ex.Message, "G-HubClick", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
         }
@@ -112,7 +112,7 @@ public partial class App : Application
             return;
         }
         MessageBox.Show("Une erreur inattendue s'est produite. Elle a été enregistrée dans le journal (section Diagnostics).\n\n" + e.Exception.Message,
-            "RGB Fusion Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
+            "G-HubClick", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
     }
 

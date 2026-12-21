@@ -82,7 +82,7 @@ public static class Ui
         => MessageBox.Show(owner ?? Application.Current.MainWindow, message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
     public static void Error(Window? owner, string message)
-        => MessageBox.Show(owner ?? Application.Current.MainWindow, message, "RGB Fusion Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
+        => MessageBox.Show(owner ?? Application.Current.MainWindow, message, "G-HubClick", MessageBoxButton.OK, MessageBoxImage.Warning);
 
     public static Window? Owner => Application.Current?.MainWindow;
 
@@ -130,7 +130,7 @@ public static class ThemeManager
     public static void Apply(AppTheme theme)
     {
         var dicts = Application.Current.Resources.MergedDictionaries;
-        var uri = new Uri($"pack://application:,,,/RGBFusionStudio;component/Themes/{(theme == AppTheme.Clair ? "Light" : "Dark")}.xaml", UriKind.Absolute);
+        var uri = new Uri($"pack://application:,,,/Themes/{(theme == AppTheme.Clair ? "Light" : "Dark")}.xaml", UriKind.Absolute);
         var existing = dicts.FirstOrDefault(d => d.Source != null && (d.Source.OriginalString.EndsWith("Dark.xaml") || d.Source.OriginalString.EndsWith("Light.xaml")));
         var replacement = new ResourceDictionary { Source = uri };
         if (existing != null) dicts[dicts.IndexOf(existing)] = replacement;

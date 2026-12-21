@@ -166,7 +166,7 @@ public sealed class ProfilesPage : PageBase
             return Process.GetProcesses()
                 .Where(pr => { try { return pr.MainWindowHandle != IntPtr.Zero; } catch (InvalidOperationException) { return false; } })
                 .Select(pr => { try { return pr.ProcessName.ToLowerInvariant() + ".exe"; } catch (InvalidOperationException) { return ""; } })
-                .Where(n => n.Length > 4 && n != "rgbfusionstudio.exe")
+                .Where(n => n.Length > 4 && n != "g-hubclick.exe" && n != "rgbfusionstudio.exe")
                 .Distinct()
                 .OrderBy(n => n)
                 .ToArray();

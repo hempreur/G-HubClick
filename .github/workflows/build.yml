@@ -45,7 +45,7 @@ jobs:
       - name: Test de démarrage de l'interface (9 sections, captures d'écran)
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Recurse src/RgbFusion.App/bin/Release -Filter RGBFusionStudio.exe | Select-Object -First 1
+          $exe = Get-ChildItem -Recurse src/RgbFusion.App/bin/Release -Filter G-HubClick.exe | Select-Object -First 1
           $out = Join-Path $PWD 'captures'
           $p = Start-Process $exe.FullName -ArgumentList '--autotest', "`"$out`"" -PassThru
           if (-not $p.WaitForExit(180000)) { $p.Kill(); Write-Error "L'application ne s'est pas terminée."; exit 1 }
@@ -58,27 +58,27 @@ jobs:
       - name: Créer la version portable
         shell: pwsh
         run: |
-          $dir = 'publish/RGBFusionStudio-portable'
+          $dir = 'publish/G-HubClick-portable'
           New-Item -ItemType Directory -Force $dir | Out-Null
-          Copy-Item publish/app/RGBFusionStudio.exe $dir
+          Copy-Item publish/app/G-HubClick.exe $dir
           Set-Content -Path "$dir/portable.txt" -Encoding UTF8 -Value "Ce fichier active le mode portable : les données sont enregistrées dans le dossier « Donnees » à côté de l'exécutable."
           Copy-Item docs/GUIDE_INSTALLATION.md, docs/MANUEL_UTILISATEUR.md, docs/Notice_G-HubClick.pdf, LICENSE $dir
           Copy-Item presets "$dir/Profils predefinis" -Recurse
-          Compress-Archive -Path "$dir/*" -DestinationPath "publish/RGBFusionStudio-${{ steps.version.outputs.value }}-portable-win-x64.zip" -Force
+          Compress-Archive -Path "$dir/*" -DestinationPath "publish/G-HubClick-${{ steps.version.outputs.value }}-portable-win-x64.zip" -Force
 
       - name: Créer l'installateur (Inno Setup)
         shell: pwsh
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
-          & $iscc "/DAppVersion=${{ steps.version.outputs.value }}" installer/RGBFusionStudio.iss
+          & $iscc "/DAppVersion=${{ steps.version.outputs.value }}" installer/G-HubClick.iss
           exit $LASTEXITCODE
 
       - uses: actions/upload-artifact@v5
         with:
-          name: RGBFusionStudio-${{ steps.version.outputs.value }}-win-x64
+          name: G-HubClick-${{ steps.version.outputs.value }}-win-x64
           path: |
-            publish/app/RGBFusionStudio.exe
+            publish/app/G-HubClick.exe
             publish/*.zip
             publish/*Setup*.exe
 
@@ -91,13 +91,13 @@ jobs:
           $v = '${{ steps.version.outputs.value }}'
           gh release view "v$v" 2>&1 | Out-Null
           if ($LASTEXITCODE -eq 0) { Write-Host "La release v$v existe déjà."; exit 0 }
-          Copy-Item publish/app/RGBFusionStudio.exe "publish/RGBFusionStudio-$v-win-x64.exe"
+          Copy-Item publish/app/G-HubClick.exe "publish/G-HubClick-$v-win-x64.exe"
           gh release create "v$v" `
-            "publish/RGBFusionStudio-$v-win-x64.exe" `
-            "publish/RGBFusionStudio-$v-portable-win-x64.zip" `
-            "publish/RGBFusionStudio-Setup-$v-win-x64.exe" `
+            "publish/G-HubClick-$v-win-x64.exe" `
+            "publish/G-HubClick-$v-portable-win-x64.zip" `
+            "publish/G-HubClick-Setup-$v-win-x64.exe" `
             "docs/Notice_G-HubClick.pdf" `
-            --target '${{ github.sha }}' --title "RGB Fusion Studio $v" --notes-file docs/NOTES_DE_VERSION.md
+            --target '${{ github.sha }}' --title "G-HubClick $v" --notes-file docs/NOTES_DE_VERSION.md
           exit $LASTEXITCODE
 
       - name: Retirer les anciennes releases et la branche obsolète

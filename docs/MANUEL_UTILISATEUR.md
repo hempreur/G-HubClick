@@ -1,6 +1,6 @@
-# Manuel utilisateur — RGB Fusion Studio
+# Manuel utilisateur — G-HubClick
 
-RGB Fusion Studio pilote l'éclairage du **Logitech G213 Prodigy** (disposition AZERTY française) sans G HUB.
+G-HubClick pilote l'éclairage du **Logitech G213 Prodigy** (disposition AZERTY française) sans G HUB.
 
 ## Ce que le G213 sait faire (et ne sait pas faire)
 
@@ -16,7 +16,7 @@ Le G213 possède **cinq zones RGB indépendantes** :
 
 Les limites entre les zones 1, 2 et 3 du clavier virtuel suivent un découpage du bloc principal en trois tiers ; sur le clavier réel, une ou deux touches proches des limites peuvent appartenir à la zone voisine (vérifiable avec la mire de test de la section Diagnostics).
 
-Chaque zone affiche **une seule couleur à la fois**. L'éclairage touche par touche n'existe pas sur ce modèle : RGB Fusion Studio ne le simule jamais. Les effets réactifs à la frappe allument donc la **zone** de la touche pressée. Les touches multimédias ont un rétroéclairage non RGB et ne sont pas pilotables.
+Chaque zone affiche **une seule couleur à la fois**. L'éclairage touche par touche n'existe pas sur ce modèle : G-HubClick ne le simule jamais. Les effets réactifs à la frappe allument donc la **zone** de la touche pressée. Les touches multimédias ont un rétroéclairage non RGB et ne sont pas pilotables.
 
 ## Mode réel et mode simulation
 
