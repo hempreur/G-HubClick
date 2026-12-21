@@ -59,7 +59,13 @@ public partial class App : Application
         var paths = DataPaths.Default(portable, exeDir);
         int autoIndex = Array.FindIndex(e.Args, a => a.Equals("--autotest", StringComparison.OrdinalIgnoreCase));
         string? autoDir = autoIndex >= 0 && autoIndex + 1 < e.Args.Length ? e.Args[autoIndex + 1] : null;
-        if (autoDir != null) paths = new DataPaths(Path.Combine(autoDir, "donnees"));
+        if (autoDir != null)
+        {
+            paths = new DataPaths(Path.Combine(autoDir, "donnees"));
+            Directory.CreateDirectory(autoDir);
+            AppDomain.CurrentDomain.UnhandledException += (_, ev) =>
+                File.AppendAllText(Path.Combine(autoDir, "rapport.txt"), "Plantage : " + ev.ExceptionObject + Environment.NewLine);
+        }
 
         try
         {
@@ -67,6 +73,12 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
+            if (autoDir != null)
+            {
+                File.AppendAllText(Path.Combine(autoDir, "rapport.txt"), "Initialisation impossible : " + ex + Environment.NewLine);
+                Shutdown(3);
+                return;
+            }
             MessageBox.Show("Impossible d'initialiser G-HubClick :\n" + ex.Message, "G-HubClick", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
@@ -79,8 +91,17 @@ public partial class App : Application
             _services.Settings.Transparence = "aucune"; // captures d'écran nettes et reproductibles
             _services.ApplySettings();
         }
-        ThemeManager.Apply(_services.Settings.Theme);
-        _window = new MainWindow();
+        try
+        {
+            ThemeManager.Apply(_services.Settings.Theme);
+            _window = new MainWindow();
+        }
+        catch (Exception ex) when (autoDir != null)
+        {
+            File.AppendAllText(Path.Combine(autoDir, "rapport.txt"), "Création de la fenêtre impossible : " + ex + Environment.NewLine);
+            Shutdown(4);
+            return;
+        }
         MainWindow = _window;
         _services.Start();
 

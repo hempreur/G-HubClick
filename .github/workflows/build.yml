@@ -45,10 +45,13 @@ jobs:
       - name: Test de démarrage de l'interface (9 sections, captures d'écran)
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Recurse src/RgbFusion.App/bin/Release -Filter G-HubClick.exe | Select-Object -First 1
           $out = Join-Path $PWD 'captures'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $exe = Get-ChildItem -Recurse src/RgbFusion.App/bin/Release -Filter G-HubClick.exe | Select-Object -First 1
+          if (-not $exe) { "Exécutable introuvable" | Set-Content "$out/rapport.txt"; Get-ChildItem -Recurse src/RgbFusion.App/bin/Release -Filter *.exe | Out-String | Add-Content "$out/rapport.txt"; exit 1 }
           $p = Start-Process $exe.FullName -ArgumentList '--autotest', "`"$out`"" -PassThru
-          if (-not $p.WaitForExit(180000)) { $p.Kill(); Write-Error "L'application ne s'est pas terminée."; exit 1 }
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); "Délai dépassé" | Add-Content "$out/rapport.txt"; exit 1 }
+          "Code de sortie : $($p.ExitCode)" | Add-Content "$out/rapport.txt"
           Get-Content "$out/rapport.txt"
           exit $p.ExitCode
 
