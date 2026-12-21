@@ -1,8 +1,8 @@
 # Architecture technique
 
 ```
-RgbFusionStudio.sln
-├── src/RgbFusion.Core        net8.0 — moteur pur, sans dépendance, entièrement testable
+GHubClick.sln
+├── src/GHubClick.Core        net8.0 — moteur pur, sans dépendance, entièrement testable
 │   ├── Color/                RgbColor (HEX/RGB/HSV), Gradient, ColorPalette
 │   ├── Layout/               G213Layout : 105 touches AZERTY, 5 zones, codes de balayage → zone
 │   ├── Effects/              39 effets, paramètres typés, contexte de rendu, bruit, utilitaires audio
@@ -14,23 +14,23 @@ RgbFusionStudio.sln
 │   ├── Engine/               LightingEngine (boucle temps réel), FrameDispatcher (limitation USB), IRgbDevice
 │   ├── Profiles/             Profils, paramètres, planification, résolution automatique, stockage JSON atomique
 │   └── Diagnostics/          Journal circulaire
-├── src/RgbFusion.Devices     net8.0 — périphériques
+├── src/GHubClick.Devices     net8.0 — périphériques
 │   ├── G213Protocol          trames HID de 20 octets (rapport 0x11)
 │   ├── WindowsHid            SetupAPI + hid.dll (pilote HID Microsoft, aucun pilote tiers)
 │   ├── Keyboards             IKeyboardDriver (extensible), G213Keyboard, SimulatedKeyboard
 │   └── DeviceManager         détection, reconnexion, bascule simulation
-├── src/RgbFusion.Platform    net8.0 (API Windows) — services système
+├── src/GHubClick.Platform    net8.0 (API Windows) — services système
 │   ├── WasapiLoopbackCapture COM WASAPI en mode loopback
 │   ├── ScreenCapture         GDI StretchBlt (HALFTONE) vers vignette 64×36
 │   ├── KeyboardHook          WH_KEYBOARD_LL → numéro de zone
 │   ├── SystemServices        premier plan, démarrage (HKCU\Run), alimentation, conflits RGB, capteurs (PDH)
 │   └── InputHub              démarre/arrête les services selon les effets actifs
-├── src/RgbFusion.App         net8.0-windows WPF — interface
+├── src/GHubClick.App         net8.0-windows WPF — interface
 │   ├── Services/AppServices  contrôleur central (profils, moteur, veille, bascule auto)
 │   ├── Controls/             KeyboardView, ColorPicker, GradientEditor, ParameterEditor, TimelineControl…
 │   ├── Views/                9 pages (tableau de bord … diagnostics)
 │   └── Themes/               sombre, clair, styles
-├── tests/RgbFusion.Tests     tests automatisés (exécutable autonome, sans dépendance)
+├── tests/GHubClick.Tests     tests automatisés (exécutable autonome, sans dépendance)
 ├── installer/                script Inno Setup
 ├── presets/                  profils prédéfinis (JSON)
 └── .github/workflows         compilation, tests, exécutable, portable, installateur, release
@@ -61,7 +61,7 @@ Source : projets libres G213Colors et g810-led. Aucune commande d'écriture de f
 
 ## Ajouter un autre clavier
 
-1. Implémenter `IKeyboardDriver` (identification de l'interface HID + création d'un `IRgbDevice`) dans `RgbFusion.Devices`.
+1. Implémenter `IKeyboardDriver` (identification de l'interface HID + création d'un `IRgbDevice`) dans `GHubClick.Devices`.
 2. Déclarer ses `DeviceCapabilities` (nombre de zones, cadence maximale).
 3. L'ajouter à la liste des pilotes dans `AppServices`.
 

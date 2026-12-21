@@ -26,6 +26,7 @@
 - **Synchronisation** avec la musique jouée par le PC et avec les couleurs de l'écran.
 - **Profils** illimités, changement automatique selon le jeu ou l'heure, raccourcis clavier globaux.
 - **Calibrage des couleurs** du clavier, thème sombre ou clair, fond transparent Windows 11.
+- **Tutoriel guidé** au premier lancement, qu'on peut passer à tout moment.
 - **Léger et respectueux** : rien n'est enregistré ni transmis, le contenu des frappes n'est jamais lu.
 
 ## Téléchargement
@@ -68,9 +69,9 @@ Le G213 Prodigy possède **cinq zones RGB** : bloc gauche, bloc central, bloc dr
 ## Pour les développeurs
 
 ```powershell
-dotnet build RgbFusionStudio.sln -c Release
-dotnet run --project tests/RgbFusion.Tests -c Release          # tests automatisés du moteur
-dotnet publish src/RgbFusion.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/app
+dotnet build GHubClick.sln -c Release
+dotnet run --project tests/GHubClick.Tests -c Release          # tests automatisés du moteur
+dotnet publish src/GHubClick.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/app
 python tools/generer_notice.py <version>                       # régénère la notice PDF
 ```
 

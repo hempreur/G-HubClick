@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>GHubClick.Devices</RootNamespace>
+    <AssemblyName>GHubClick.Devices</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GHubClick.Core\GHubClick.Core.csproj" />
+  </ItemGroup>
+</Project>

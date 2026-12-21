@@ -1,0 +1,72 @@
+<Window x:Class="GHubClick.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="G-HubClick"
+        Width="1360" Height="880" MinWidth="1060" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="{StaticResource UiFont}"
+        Icon="Assets/logo.png"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Grid x:Name="RootGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Menu latéral -->
+        <Border x:Name="Sidebar" Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <Image DockPanel.Dock="Top" Source="Assets/brand.png" Margin="18,20,18,24" HorizontalAlignment="Left"
+                       MaxWidth="214" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" ToolTip="G-HubClick" />
+
+                <Border x:Name="StatusCard" DockPanel.Dock="Bottom" Margin="16" Padding="12,10" CornerRadius="12" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
+                            <TextBlock x:Name="StatusMode" Margin="8,0,0,0" FontWeight="SemiBold" FontSize="12" Text="Simulation" />
+                        </StackPanel>
+                        <TextBlock x:Name="StatusProfile" Margin="17,4,0,0" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel x:Name="Nav">
+                    <RadioButton Style="{StaticResource NavButton}" Tag="&#xE80F;" Content="Tableau de bord" x:Name="NavDashboard" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource NavButton}" Tag="&#xE790;" Content="Personnalisation RGB" x:Name="NavCustomize" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource NavButton}" Tag="&#xE8F1;" Content="Bibliothèque d'effets" x:Name="NavLibrary" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource NavButton}" Tag="&#xE768;" Content="Créateur d'animations" x:Name="NavAnimator" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource NavButton}" Tag="&#xE8D6;" Content="Synchronisation musicale" x:Name="NavMusic" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource NavButton}" Tag="&#xE7F4;" Content="Synchronisation écran" x:Name="NavScreen" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource NavButton}" Tag="&#xE77B;" Content="Profils" x:Name="NavProfiles" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource NavButton}" Tag="&#xE713;" Content="Paramètres" x:Name="NavSettings" Checked="OnNav" />
+                    <RadioButton Style="{StaticResource NavButton}" Tag="&#xE9D9;" Content="Diagnostics" x:Name="NavDiagnostics" Checked="OnNav" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Contenu -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" LastChildFill="False">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button x:Name="MinButton" Content="&#xE921;" Click="OnMinimize" ToolTip="Réduire" FontFamily="{StaticResource IconFont}" FontSize="10" Width="46" Height="40" Margin="0" Padding="0" BorderThickness="0" Background="Transparent" />
+                    <Button x:Name="MaxButton" Content="&#xE922;" Click="OnMaximize" ToolTip="Agrandir" FontFamily="{StaticResource IconFont}" FontSize="10" Width="46" Height="40" Margin="0" Padding="0" BorderThickness="0" Background="Transparent" />
+                    <Button x:Name="CloseButton" Content="&#xE8BB;" Click="OnClose" ToolTip="Fermer" FontFamily="{StaticResource IconFont}" FontSize="10" Width="46" Height="40" Margin="0" Padding="0" BorderThickness="0" Background="Transparent" />
+                </StackPanel>
+                <TextBlock x:Name="TitleText" DockPanel.Dock="Left" Margin="28,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextDimBrush}" Text="G-HubClick — Logitech G213 Prodigy" />
+            </DockPanel>
+            <ContentControl x:Name="PageHost" Grid.Row="1" Focusable="False" />
+        </Grid>
+
+        <!-- Tutoriel de premier lancement -->
+        <Grid x:Name="OverlayHost" Grid.Column="0" Grid.ColumnSpan="2" />
+    </Grid>
+</Window>

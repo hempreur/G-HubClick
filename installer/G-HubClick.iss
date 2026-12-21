@@ -27,7 +27,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir=..\publish
 OutputBaseFilename=G-HubClick-Setup-{#AppVersion}-win-x64
-SetupIconFile=..\assets\rgbfusion.ico
+SetupIconFile=..\assets\ghubclick.ico
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -51,7 +51,7 @@ Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\presets\*.json"; DestDir: "{app}\Profils predefinis"; Flags: ignoreversion
 
 [InstallDelete]
-; Fichiers et raccourcis des versions publiées sous l'ancien nom « RGB Fusion Studio »
+; Fichiers et raccourcis des versions antérieures à 1.3.2, publiées sous l'ancien nom du logiciel (nécessaire à la mise à jour)
 Type: files; Name: "{app}\RGBFusionStudio.exe"
 Type: files; Name: "{autoprograms}\RGB Fusion Studio.lnk"
 Type: files; Name: "{autoprograms}\Manuel utilisateur RGB Fusion Studio.lnk"
@@ -63,11 +63,13 @@ Name: "{autoprograms}\Notice d'utilisation G-HubClick"; Filename: "{app}\Documen
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "RGB Fusion Studio"; ValueData: """{app}\{#AppExe}"" --demarrage"; Tasks: autostart; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "RGB Fusion Studio"; Flags: dontcreatekey uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "G-HubClick"; ValueData: """{app}\{#AppExe}"" --demarrage"; Tasks: autostart; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "G-HubClick"; Flags: dontcreatekey uninsdeletevalue
+; Entrée de démarrage de l'ancienne version : remplacée par celle ci-dessus
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "RGB Fusion Studio"; ValueType: none; Flags: deletevalue dontcreatekey uninsdeletevalue
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Lancer {#AppName}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "{cmd}"; Parameters: "/C taskkill /IM {#AppExe} /F & taskkill /IM RGBFusionStudio.exe /F"; Flags: runhidden; RunOnceId: "StopRgbFusion"
+Filename: "{cmd}"; Parameters: "/C taskkill /IM {#AppExe} /F & taskkill /IM RGBFusionStudio.exe /F"; Flags: runhidden; RunOnceId: "StopGHubClick"

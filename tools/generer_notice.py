@@ -284,6 +284,10 @@ table([["Indicateur", "Signification"],
 box("Si Logitech G HUB (ou un autre logiciel RGB) est ouvert, il peut renvoyer ses propres couleurs et provoquer des "
     "clignotements. Le Tableau de bord vous prévient : quittez ce logiciel depuis sa zone de notification.", "important")
 P("Douze profils prédéfinis sont installés au premier lancement. Le dernier profil utilisé est restauré à chaque démarrage.")
+H2("Le tutoriel guidé")
+P("Au premier démarrage, un tutoriel présente chaque section en douze étapes : la fenêtre s'assombrit et l'élément expliqué est "
+  "mis en évidence. Avancez avec <b>Suivant</b> ou les flèches du clavier. <b>Passer le tutoriel</b> (ou la touche Échap) le ferme à "
+  "tout moment ; vous pourrez le revoir depuis <b>Paramètres → Apparence → Revoir le tutoriel</b> ou le menu de l'icône de notification.")
 
 # 4
 H1("L'interface", need=175 * mm)
@@ -431,7 +435,7 @@ bullets(["Tout est traité localement, hors connexion : aucune donnée n'est tra
          "Aucun son ni aucune image de l'écran ne sont enregistrés : seuls des niveaux et des couleurs moyennes sont calculés en mémoire.",
          "Le firmware du clavier n'est jamais modifié ; aucun pilote n'est installé ; aucune protection de Windows n'est désactivée."])
 H2("Emplacement des données")
-P("Profils, animations, paramètres et journaux : <b>%APPDATA%\\RGB Fusion Studio</b> (ou dossier « Donnees » à côté de "
+P("Profils, animations, paramètres et journaux : <b>%APPDATA%\\G-HubClick</b> (ou dossier « Donnees » à côté de "
   "l'exécutable en version portable). Pour tout effacer après désinstallation, supprimez ce dossier.")
 H2("Caractéristiques techniques")
 table([["Élément", "Valeur"],

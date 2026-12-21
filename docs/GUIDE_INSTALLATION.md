@@ -29,7 +29,7 @@ Les fichiers ne sont pas signés numériquement. Au premier lancement, Windows S
 3. Cochez éventuellement « Lancer G-HubClick au démarrage de Windows ».
 4. Terminez : l'application démarre.
 
-Désinstallation : *Paramètres Windows → Applications → Applications installées → G-HubClick → Désinstaller*. Vos profils restent dans `%APPDATA%\RGB Fusion Studio` (supprimez ce dossier pour tout effacer).
+Désinstallation : *Paramètres Windows → Applications → Applications installées → G-HubClick → Désinstaller*. Vos profils restent dans `%APPDATA%\G-HubClick` (supprimez ce dossier pour tout effacer).
 
 ## Version portable
 
@@ -79,9 +79,9 @@ Prérequis : SDK .NET 8 sur Windows.
 ```powershell
 git clone https://github.com/hempreur/G-HubClick.git
 cd G-HubClick
-dotnet build RgbFusionStudio.sln -c Release
-dotnet run --project tests/RgbFusion.Tests -c Release
-dotnet publish src/RgbFusion.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/app
+dotnet build GHubClick.sln -c Release
+dotnet run --project tests/GHubClick.Tests -c Release
+dotnet publish src/GHubClick.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/app
 ```
 
 L'installateur se construit avec Inno Setup 6 : `ISCC.exe installer\G-HubClick.iss`.

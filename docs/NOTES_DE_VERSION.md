@@ -1,10 +1,22 @@
+# G-HubClick 1.4.0
+
+## Nouveautés
+
+- **Tutoriel guidé au premier lancement** : douze étapes présentent chaque section en mettant en évidence l'élément concerné. Il peut être passé à tout moment (bouton « Passer le tutoriel » ou touche Échap) et revu depuis Paramètres → Apparence → « Revoir le tutoriel » ou le menu de l'icône de notification.
+- Le logiciel porte désormais son nom **G-HubClick** partout, jusque dans le code source et le dossier de données (`%APPDATA%\G-HubClick`).
+
+## Mise à jour depuis une version précédente
+
+- Vos profils, animations et réglages sont **transférés automatiquement** vers le nouveau dossier au premier lancement.
+- L'ancien exécutable, ses raccourcis et l'ancienne entrée de démarrage automatique sont remplacés par l'installateur.
+
+---
+
 # G-HubClick 1.3.2
 
 ## Changement
 
-- Le logiciel porte désormais partout son nom **G-HubClick** : exécutable `G-HubClick.exe`, installateur, fichiers de la release, messages et documentation.
-- La mise à jour remplace automatiquement l'ancien `RGBFusionStudio.exe` et ses raccourcis ; le démarrage automatique avec Windows est repris tel quel.
-- Vos profils, animations et réglages sont conservés (dossier `%APPDATA%\RGB Fusion Studio`, inchangé).
+- L'exécutable, l'installateur et les fichiers de la release portent le nom G-HubClick.
 
 ---
 

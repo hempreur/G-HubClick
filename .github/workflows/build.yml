@@ -33,13 +33,13 @@ jobs:
       - name: Compiler la solution
         shell: pwsh
         run: |
-          dotnet build RgbFusionStudio.sln -c Release -p:Version=${{ steps.version.outputs.value }} 2>&1 | Tee-Object -FilePath build.log
+          dotnet build GHubClick.sln -c Release -p:Version=${{ steps.version.outputs.value }} 2>&1 | Tee-Object -FilePath build.log
           exit $LASTEXITCODE
 
       - name: Tests automatisés du moteur d'animations
         shell: pwsh
         run: |
-          dotnet run --project tests/RgbFusion.Tests -c Release --no-build 2>&1 | Tee-Object -FilePath tests.log
+          dotnet run --project tests/GHubClick.Tests -c Release --no-build 2>&1 | Tee-Object -FilePath tests.log
           exit $LASTEXITCODE
 
       - name: Test de démarrage de l'interface (9 sections, captures d'écran)
@@ -47,8 +47,8 @@ jobs:
         run: |
           $out = Join-Path $PWD 'captures'
           New-Item -ItemType Directory -Force $out | Out-Null
-          $exe = Get-ChildItem -Recurse src/RgbFusion.App/bin/Release -Filter G-HubClick.exe | Select-Object -First 1
-          if (-not $exe) { "Exécutable introuvable" | Set-Content "$out/rapport.txt"; Get-ChildItem -Recurse src/RgbFusion.App/bin/Release -Filter *.exe | Out-String | Add-Content "$out/rapport.txt"; exit 1 }
+          $exe = Get-ChildItem -Recurse src/GHubClick.App/bin/Release -Filter G-HubClick.exe | Select-Object -First 1
+          if (-not $exe) { "Exécutable introuvable" | Set-Content "$out/rapport.txt"; Get-ChildItem -Recurse src/GHubClick.App/bin/Release -Filter *.exe | Out-String | Add-Content "$out/rapport.txt"; exit 1 }
           $p = Start-Process $exe.FullName -ArgumentList '--autotest', "`"$out`"" -PassThru
           if (-not $p.WaitForExit(180000)) { $p.Kill(); "Délai dépassé" | Add-Content "$out/rapport.txt"; exit 1 }
           "Code de sortie : $($p.ExitCode)" | Add-Content "$out/rapport.txt"
@@ -56,7 +56,7 @@ jobs:
           exit $p.ExitCode
 
       - name: Publier l'exécutable Windows 11 x64
-        run: dotnet publish src/RgbFusion.App/RgbFusion.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=${{ steps.version.outputs.value }} -o publish/app
+        run: dotnet publish src/GHubClick.App/GHubClick.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=${{ steps.version.outputs.value }} -o publish/app
 
       - name: Créer la version portable
         shell: pwsh

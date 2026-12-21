@@ -18,6 +18,10 @@ Les limites entre les zones 1, 2 et 3 du clavier virtuel suivent un découpage d
 
 Chaque zone affiche **une seule couleur à la fois**. L'éclairage touche par touche n'existe pas sur ce modèle : G-HubClick ne le simule jamais. Les effets réactifs à la frappe allument donc la **zone** de la touche pressée. Les touches multimédias ont un rétroéclairage non RGB et ne sont pas pilotables.
 
+## Tutoriel de premier lancement
+
+Au premier démarrage, un tutoriel guidé présente chaque section en assombrissant la fenêtre et en mettant en évidence l'élément expliqué. Naviguez avec « Suivant » / « Précédent » (ou les flèches du clavier). Le bouton **Passer le tutoriel** (ou la touche Échap) le ferme à tout moment. Pour le revoir : *Paramètres → Apparence → Revoir le tutoriel*, ou clic droit sur l'icône de notification → *Revoir le tutoriel*.
+
 ## Mode réel et mode simulation
 
 - **Contrôle réel** (pastille verte) : les couleurs sont envoyées au clavier.
@@ -136,6 +140,6 @@ Voir le *Guide d'installation*, section « En cas de problème ». Les effets ma
 
 ## Emplacement des données
 
-`%APPDATA%\RGB Fusion Studio` (ou `Donnees` en version portable) :
+`%APPDATA%\G-HubClick` (ou `Donnees` en version portable). Les données des versions précédentes sont transférées automatiquement dans ce dossier au premier lancement :
 
-- `profils\*.json`, `animations\*.json`, `parametres.json`, `journaux\rgbfusion.log`.
+- `profils\*.json`, `animations\*.json`, `parametres.json`, `journaux\ghubclick.log`.
